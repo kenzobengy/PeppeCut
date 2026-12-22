@@ -29,6 +29,7 @@ public class Prova extends Instrumentation {
 
     @Override public void onStart(){
         c=getTargetContext(); out=c.getExternalFilesDir("prove"); out.mkdirs();
+        Thread w=new Thread(()->{ int u=-1; while(true){ SystemClock.sleep(45000); if(log.length()==u){ StringBuilder z=new StringBuilder(); for(Map.Entry<Thread,StackTraceElement[]> x:Thread.getAllStackTraces().entrySet()){ String q=Arrays.toString(x.getValue()); if(q.contains("peppecut")||q.contains("MediaCodec")||q.contains("Surface")) z.append("\n## ").append(x.getKey().getName()).append(": ").append(q, 0, Math.min(900,q.length())); } d("FERMO "+z); } u=log.length(); } }); w.setDaemon(true); w.start();
         if(solo.equals("motore")){ motore(); } else schermate();
         Bundle b=new Bundle(); b.putString("stream",log+"\nFALLITI: "+falliti+"\n"); finish(falliti==0?-1:1,b);
     }
