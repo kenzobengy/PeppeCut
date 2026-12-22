@@ -1,0 +1,23 @@
+name: Compila APK
+# A ogni versione caricata sul ramo principale GitHub compila l'app e la pubblica tra le Releases.
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: 8.11.1 }
+      - run: gradle assembleRelease --console=plain
+      - name: Pubblica
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          V=$(grep -oP "versionName '\K[^']+" app/build.gradle)
+          APK=app/build/outputs/apk/release/PeppeCut_$V.apk
+          if gh release view "$V" >/dev/null 2>&1; then gh release upload "$V" "$APK" --clobber
+          else gh release create "$V" "$APK" --title "PeppeCut $V" --notes-file NOTE.md; fi
