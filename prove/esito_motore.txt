@@ -1,0 +1,29 @@
+   rosso ffb60001 verde ff0fe906 blu ff0000bf grigio ff7e7f80
+ERRORE fotogrammi esatti e colori: java.lang.AssertionError: colori sbagliati
+	at it.peppecut.Prova.ver(Prova.java:24)
+	at it.peppecut.Prova.lambda$motore$0(Prova.java:46)
+	at it.peppecut.Prova.$r8$lambda$o-8PxmALOZc1dOxH2fnAkp1X44k(Unknown Source:0)
+	at it.peppecut.Prova$$ExternalSyntheticLambda19.r(D8$$SyntheticClass:0)
+	at it.peppecut.Prova.t(Prova.java:23)
+	at it.peppecut.Prova.motore(Prova.java:45)
+	at it.peppecut.Prova.onStart(Prova.java:32)
+	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2402)
+
+   rotazione letta 90
+OK   rotazione dei metadati (2343 ms)
+OK   regolazioni immagine (5093 ms)
+   movimento medio per fotogramma: prima 9.671823530517877 px, dopo 0.16845636421235605 px
+OK   stabilizzatore (17881 ms)
+   stima 10672268 durata 13200000
+   reale 12924582
+OK   esporta completo H.264 1080p (86882 ms)
+OK   esporta sincronia e numeri (8693 ms)
+   video [video/avc, video/hevc, video/av01, video/x-vnd.on2.vp9, video/x-vnd.on2.vp8] audio [audio/mp4a-latm, aac-he][audio/opus]
+   f_H265HEVC.mp4 210202
+   f_AV1.mp4 125535
+   f_VP9.webm 208754
+   f_VP8.webm 149883
+OK   altri formati (19653 ms)
+OK   transizioni (6218 ms)
+OK   annulla esportazione (7140 ms)
+OK   salvataggio progetto (37 ms)

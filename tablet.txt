@@ -1,0 +1,10 @@
+s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name color
+s_glBindAttribLocation: bind attrib 2 name localCoord
+   riproduzione: 1552 ms in circa 1500
+OK   schermate (27716 ms)
+   Salvato nella galleria, cartella Movies/PeppeCut (0,2 MB) / null
+OK   esportazione dal servizio (4188 ms)
+
+FALLITI: 0
+

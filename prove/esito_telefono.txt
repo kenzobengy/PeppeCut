@@ -1,0 +1,4 @@
+   riproduzione: 1440 ms in circa 1500
+OK   schermate (27584 ms)
+   Salvato nella galleria, cartella Movies/PeppeCut (0,2 MB) / null
+OK   esportazione dal servizio (3722 ms)
