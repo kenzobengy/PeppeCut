@@ -17,7 +17,7 @@ public class HomeActivity extends Activity {
     private LinearLayout lista;
     @Override protected void onCreate(Bundle b){ super.onCreate(b);
         ScrollView s=new ScrollView(this); LinearLayout l=Ui.col(this); int p=Ui.dp(this,20); l.setPadding(p,Ui.dp(this,16),p,p); s.addView(l); setContentView(s);
-        LinearLayout h=Ui.riga(this); TextView t=Ui.testo(this,"PeppeCut",28,Ui.TESTO); t.setTypeface(android.graphics.Typeface.create("sans-serif-medium",0)); h.addView(t,Ui.lp(0,Ui.WC,1)); h.addView(Ui.icona(this,R.drawable.ic_info,"Informazioni",this::info)); l.addView(h);
+        LinearLayout h=Ui.riga(this); TextView t=Ui.testo(this,"PeppeCut",28,Ui.TESTO); t.setTypeface(android.graphics.Typeface.create("sans-serif-medium",android.graphics.Typeface.NORMAL)); h.addView(t,Ui.lp(0,Ui.WC,1)); h.addView(Ui.icona(this,R.drawable.ic_info,"Informazioni",this::info)); l.addView(h);
         l.addView(Ui.bottone(this,"Nuovo montaggio",true,this::nuovo),Ui.m(this,Ui.lp(Ui.MP,Ui.dp(this,56),0),0,14,0,10));
         LinearLayout r=Ui.riga(this); r.addView(Ui.bottone(this,"Guarda un video",false,()->scegli(1)),Ui.lp(0,Ui.WC,1)); r.addView(Ui.bottone(this,"Converti o comprimi",false,()->scegli(2)),Ui.m(this,Ui.lp(0,Ui.WC,1),10,0,0,0)); l.addView(r);
         l.addView(Ui.sezione(this,"I tuoi montaggi"),Ui.m(this,Ui.lp(Ui.WC,Ui.WC,0),0,10,0,4)); lista=Ui.col(this); l.addView(lista);
