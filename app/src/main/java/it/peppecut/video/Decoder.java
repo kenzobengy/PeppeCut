@@ -63,9 +63,11 @@ public class Decoder {
         if(chiuso||!aperto()) return false;
         try{
             long lim=us+4000; if(pts>=0&&(us<pts-4000||us>pts+1_200_000)||pts<0&&!inviati) salta(us);
-            long sc=System.nanoTime()+4_000_000_000L; int cand=-1; long cp=0;
-            while(prossimo(sc)){ if(pendPts<=lim||pts<0&&cand<0&&pendPts>lim){ boolean oltre=pendPts>lim; if(cand>=0) mc.releaseOutputBuffer(cand,false); cand=pend; cp=pendPts; pend=-1; if(oltre) break; } else break; }
-            if(cand>=0) return mostra(cand,cp)||pts>=0; return pts>=0;
+            // Si tiene fermo al massimo un fotogramma per volta: alcuni decodificatori hanno pochissimi buffer.
+            long sc=System.nanoTime()+3_000_000_000L;
+            while(prossimo(sc)){ boolean oltre=pendPts>lim; if(oltre&&pts>=0) break; int b=pend; long q=pendPts; pend=-1;
+                if(q<lim-250_000&&!finOut) mc.releaseOutputBuffer(b,false); else if(!mostra(b,q)){ errore="Il decodificatore non risponde"; return false; } if(oltre) break; sc=System.nanoTime()+3_000_000_000L; }
+            if(pend<0&&!finOut){ errore="Il decodificatore non risponde"; return false; } return pts>=0;
         }catch(IllegalStateException e){ errore="Decodifica interrotta: "+e.getMessage(); return false; }
     }
     /** Lettura in sequenza, un fotogramma alla volta (analisi). */

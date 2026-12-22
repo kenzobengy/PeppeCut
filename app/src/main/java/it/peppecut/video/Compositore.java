@@ -144,7 +144,7 @@ public class Compositore {
         else { d=dec.get(c.id); if(d==null) dec.put(c.id,d=new Decoder(ctx,c.uri)); long s=Math.max(c.in,Math.min(c.out-1,c.sorgente(t))); boolean ok=d.fotogramma(s);
             if(!ok&&d.errore!=null&&ritentati.add(c.id)){ // troppi video aperti insieme: si liberano quelli non in uso e si riprova una volta
                 for(Iterator<Map.Entry<String,Decoder>> it=dec.entrySet().iterator();it.hasNext();){ Map.Entry<String,Decoder> e=it.next(); if(e.getKey().equals(c.id)||!attivi.contains(e.getKey())){ e.getValue().chiudi(); it.remove(); } }
-                android.os.SystemClock.sleep(150); dec.put(c.id,d=new Decoder(ctx,c.uri)); ok=d.fotogramma(s); }
+                android.os.SystemClock.sleep(150); dec.put(c.id,d=new Decoder(ctx,c.uri)); ok=d.fotogramma(s); } else if(ok) ritentati.remove(c.id);
             if(!ok){ if(d.errore!=null) errore=c.nome+": "+d.errore; return null; }
             su(a); usa(F_OES); GLES30.glActiveTexture(GLES30.GL_TEXTURE0); GLES30.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES,d.tex); GLES30.glUniform1i(l("t"),0); GLES30.glUniformMatrix4fv(l("tm"),1,false,d.matrice,0); float[] q={0,0,0,1};
             if(c.stab){ Moto m=moto.get(c.id); if(m==null){ File f=fileMoto(ctx,c.uri); try{ m=f.exists()?Moto.carica(f):new Moto(); }catch(Exception e){ m=new Moto(); } moto.put(c.id,m); } m.prepara(c.stabForza); q=m.correzione(d.pts); }
