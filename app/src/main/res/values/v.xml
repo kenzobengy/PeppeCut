@@ -1,0 +1,2 @@
+<resources><string name="app">PeppeCut</string><color name="icona">#1D2126</color>
+<style name="Tema" parent="android:Theme.Material.NoActionBar"><item name="android:windowBackground">@color/sfondo</item><item name="android:colorAccent">#E9A13B</item><item name="android:statusBarColor">@color/sfondo</item><item name="android:navigationBarColor">@color/sfondo</item><item name="android:colorBackground">#1F2328</item></style><color name="sfondo">#14171A</color></resources>

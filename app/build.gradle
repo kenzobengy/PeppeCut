@@ -1,0 +1,12 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'it.peppecut'
+    compileSdk 35
+    defaultConfig { applicationId 'it.peppecut'; minSdk 29; targetSdk 34; versionCode 4; versionName 'V04'; testInstrumentationRunner 'it.peppecut.Prova' }
+    // Firma fissa: ogni versione si installa sopra la precedente
+    signingConfigs { peppe { storeFile file('peppecut.jks'); storePassword 'peppecut'; keyAlias 'peppe'; keyPassword 'peppecut' } }
+    buildTypes { debug { signingConfig signingConfigs.peppe } release { minifyEnabled false; signingConfig signingConfigs.peppe } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { abortOnError true; disable 'ExpiredTargetSdkVersion','OldTargetApi','SetTextI18n','ClickableViewAccessibility' }
+    applicationVariants.all { v -> v.outputs.all { outputFileName = "PeppeCut_${v.versionName}.apk" } }
+}
