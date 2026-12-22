@@ -10,7 +10,7 @@ import it.peppecut.model.Project;
 /** Anteprima in tempo reale: un thread disegna, uno suona. L'orologio è quello dell'audio. */
 public class Anteprima implements SurfaceHolder.Callback {
     public interface Ascolto { void tempo(long us); void stato(boolean suona); void errore(String s); }
-    private final Context ctx; private final HandlerThread ht=new HandlerThread("anteprima",Process.THREAD_PRIORITY_DISPLAY); private final Handler gl; private final Handler ui=new Handler(Looper.getMainLooper());
+    private final Context ctx; private final HandlerThread ht=new HandlerThread("anteprima",android.os.Process.THREAD_PRIORITY_DISPLAY); private final Handler gl; private final Handler ui=new Handler(Looper.getMainLooper());
     private Egl egl; private Compositore comp; private volatile Project p; private volatile long pos; private volatile boolean suona,chiuso; private Suono suono; public final Mixer mixer; private final Ascolto asc;
     public volatile String senzaLook; private boolean inCoda; private long lento; public volatile float qualita=1; public volatile boolean auto=true; private volatile float qa=1; private SurfaceHolder holder; private int vw,vh; private String ultimoErr="";
 
@@ -46,7 +46,7 @@ public class Anteprima implements SurfaceHolder.Callback {
         Suono(long us){ super("suono"); da=us; }
         long ora(){ AudioTrack a=at; if(a==null||avvio==0) return da; long f; try{ if(a.getTimestamp(ts)&&ts.framePosition>0) f=ts.framePosition+(System.nanoTime()-ts.nanoTime)*48/1_000_000; else f=Math.max(0,(a.getPlaybackHeadPosition()&0xffffffffL)-2000); }catch(IllegalStateException e){ return pos; } long t=da+f*1000/48; return Math.max(da,t); }
         public void run(){
-            Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO); final int N=1024; AudioTrack a=null;
+            android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_URGENT_AUDIO); final int N=1024; AudioTrack a=null;
             try{ int min=AudioTrack.getMinBufferSize(48000,AudioFormat.CHANNEL_OUT_STEREO,AudioFormat.ENCODING_PCM_FLOAT); a=new AudioTrack.Builder().setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MOVIE).build()).setAudioFormat(new AudioFormat.Builder().setSampleRate(48000).setChannelMask(AudioFormat.CHANNEL_OUT_STEREO).setEncoding(AudioFormat.ENCODING_PCM_FLOAT).build()).setBufferSizeInBytes(Math.max(min*2,N*8*4)).build();
                 float[] l=new float[N],r=new float[N],b=new float[N*2]; long s=da*48/1000; at=a; boolean via=false; int scritti=0;
                 while(!stop){ synchronized(mixer){ mixer.render(s,l,r,N); } s+=N; for(int i=0;i<N;i++){ b[i*2]=l[i]; b[i*2+1]=r[i]; } if(!via&&++scritti>=3){ a.play(); avvio=1; via=true; } if(a.write(b,0,b.length,AudioTrack.WRITE_BLOCKING)<0) break; }
