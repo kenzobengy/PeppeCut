@@ -25,14 +25,14 @@ public class Anteprima implements SurfaceHolder.Callback {
     public void ricaricaMoto(){ gl.post(()->{ if(comp!=null) comp.ricaricaMoto(); }); aggiorna(); }
 
     private final Runnable giro=new Runnable(){ public void run(){ if(!suona||chiuso) return; Suono s=suono; long t=s.ora(); Project q=p; if(t>=q.durata()){ ui.post(()->{ ferma(); }); pos=q.durata()-1; return; } pos=t; long a=System.nanoTime(); boolean ok=disegna(); long ms=(System.nanoTime()-a)/1_000_000; ui.post(()->asc.tempo(pos));
-        if(auto){ lento=(lento*7+ms*8)/8; if(lento/8>45&&qa>.4f){ qa*=.75f; lento=0; ui.post(()->dimensiona()); } } if(!ok) SystemClock.sleep(15); gl.post(this); } };
-    private boolean disegna(){ Project q=p; if(q==null||egl==null||comp==null||!egl.haSuperficie()) return false; try{ comp.disegna(q,pos,0,egl.larghezza(),egl.altezza(),senzaLook); egl.scambia(); if(comp.errore!=null){ err(comp.errore); comp.errore=null; } return true; }catch(RuntimeException e){ err(e.getMessage()); return false; } }
+        if(auto){ lento=(lento*7+ms*8)/8; if(lento/8>45&&qa>.4f){ qa*=.75f; lento=0; } } if(!ok) SystemClock.sleep(15); gl.post(this); } };
+    private boolean disegna(){ Project q=p; if(q==null||egl==null||comp==null||!egl.haSuperficie()) return false; try{ comp.disegnaRidotto(q,pos,egl.larghezza(),egl.altezza(),(auto?qa:1)*qualita,senzaLook); egl.scambia(); if(comp.errore!=null){ err(comp.errore); comp.errore=null; } return true; }catch(RuntimeException e){ err(e.getMessage()); return false; } }
 
     // ---- superficie ----
     public void collega(SurfaceView v){ holder=v.getHolder(); holder.addCallback(this); }
     public void vista(int w,int h){ vw=w; vh=h; dimensiona(); }
-    private void dimensiona(){ if(holder==null||vw<8||vh<8) return; float k=(auto?qa:1)*qualita; float m=Math.min(1,1920f/Math.max(vw,vh)); holder.setFixedSize(Math.max(16,Math.round(vw*k*m)&~1),Math.max(16,Math.round(vh*k*m)&~1)); }
-    public void setQualita(float q,boolean a){ qualita=q; auto=a; qa=1; lento=0; dimensiona(); }
+    private void dimensiona(){ if(holder==null||vw<8||vh<8) return; float k=1; float m=Math.min(1,1920f/Math.max(vw,vh)); holder.setFixedSize(Math.max(16,Math.round(vw*k*m)&~1),Math.max(16,Math.round(vh*k*m)&~1)); }
+    public void setQualita(float q,boolean a){ qualita=q; auto=a; qa=1; lento=0; aggiorna(); }
     @Override public void surfaceCreated(SurfaceHolder h){}
     @Override public void surfaceChanged(SurfaceHolder h,int f,int w,int he){ Surface s=h.getSurface(); gl.post(()->{ try{ if(egl!=null&&s.isValid()){ egl.superficie(s); if(!suona) disegna(); } }catch(RuntimeException e){ err(e.getMessage()); } }); }
     @Override public void surfaceDestroyed(SurfaceHolder h){ ferma(); attendi(()->{ if(egl!=null) egl.superficie(null); }); }

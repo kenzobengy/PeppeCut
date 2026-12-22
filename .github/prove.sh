@@ -11,5 +11,5 @@ adb shell wm size 1600x2560; adb shell wm density 320; sleep 4; prova tabletvert
 adb shell wm size 2560x1600; sleep 4; prova tablet
 adb shell wm size 2340x1080; adb shell wm density 420; sleep 4; prova telefonogirato
 adb pull /sdcard/Android/data/it.peppecut/files/prove esiti/ 
-adb logcat -d -v time | grep -E "PROVA|AndroidRuntime|FATAL|peppecut|GLConsumer|MediaCodec.*rror" | tail -400 > esiti/log.txt
+adb logcat -d -v time | grep -E "PROVA|AndroidRuntime|FATAL|GLConsumer|MediaCodec.*rror" | tail -400 > esiti/log.txt
 true

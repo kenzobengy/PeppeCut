@@ -46,7 +46,7 @@ public class Compositore {
     static class Tex { int tex,fbo,w,h; long uso; }
     private final Map<String,Tex> fbo=new HashMap<>(); private final Map<String,Decoder> dec=new HashMap<>(); private final Map<String,Tex> img=new HashMap<>();
     private final Map<String,long[]> storia=new HashMap<>(); private final Map<String,Moto> moto=new HashMap<>(); private final Map<String,String> curve=new HashMap<>();
-    private long giro; public volatile String errore; public boolean anteprima;
+    private final Set<String> ritentati=new HashSet<>(),attivi=new HashSet<>(); private long giro; public volatile String errore; public boolean anteprima;
 
     public Compositore(Context c){ ctx=c.getApplicationContext(); int[] a=new int[1]; GLES30.glGenVertexArrays(1,a,0); vao=a[0]; GLES30.glBindVertexArray(vao); GLES30.glGenBuffers(1,a,0); GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER,a[0]);
         FloatBuffer b=ByteBuffer.allocateDirect(32).order(ByteOrder.nativeOrder()).asFloatBuffer(); b.put(new float[]{0,0,1,0,0,1,1,1}).position(0); GLES30.glBufferData(GLES30.GL_ARRAY_BUFFER,32,b,GLES30.GL_STATIC_DRAW); GLES30.glEnableVertexAttribArray(0); GLES30.glVertexAttribPointer(0,2,GLES30.GL_FLOAT,false,0,0); }
@@ -106,6 +106,7 @@ public class Compositore {
                 float f=1; if(c.vIn>0) f=Math.min(f,(t-c.start)/(float)c.vIn); if(c.vOut>0) f=Math.min(f,(c.fine()-t)/(float)c.vOut); f=Math.max(0,Math.min(1,f)); if(k==0) lum*=f; else al*=f;
                 if(al<=0) continue; strati.add(new Object[]{c,al,lum,dx,zm,rit}); } }
         // prima tutti i passaggi intermedi, poi la composizione finale: così il quadro di uscita non si interrompe
+        attivi.clear(); for(Object[] s:strati) attivi.add(((Clip)s[0]).id);
         List<Tex> pronti=new ArrayList<>(); int n=0; for(Object[] s:strati){ Clip c=(Clip)s[0]; Tex x=null; try{ x=sorgente(c,t,W,H,c.id.equals(senzaLook),n++); }catch(RuntimeException e){ errore=e.getMessage(); } pronti.add(x); }
         fondi(target,W,H); GLES30.glDisable(GLES30.GL_SCISSOR_TEST); GLES30.glClearColor(0,0,0,1); GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT);
         for(int i=0;i<strati.size();i++){ Tex x=pronti.get(i); if(x==null) continue; Object[] s=strati.get(i); Clip c=(Clip)s[0]; float zm=(Float)s[4],dx=(Float)s[3],rit=(Float)s[5]; float[] r=riquadro(c,W,H); boolean g=((c.rotSorgente+c.rot)%180)!=0; float w=(g?r[1]:r[0])*c.scala*zm,h=(g?r[0]:r[1])*c.scala*zm;
@@ -118,6 +119,10 @@ public class Compositore {
         float f=1; long d=p.durata(); if(p.vIn>0) f=Math.min(f,t/(float)p.vIn); if(p.vOut>0) f=Math.min(f,(d-t)/(float)p.vOut); if(f<1){ usa(F_COL); GLES30.glUniform4f(l("c"),0,0,0,1-Math.max(0,f)); quad(); }
         pulisci(); int e=GLES30.glGetError(); if(e!=0) errore="Errore grafico "+e;
     }
+    /** Anteprima a risoluzione ridotta, ingrandita sullo schermo: la superficie non cambia mai dimensione. */
+    public void disegnaRidotto(Project p,long t,int W,int H,float k,String senzaLook){
+        if(k>.97f){ disegna(p,t,0,W,H,senzaLook); return; } int w=Math.max(16,Math.round(W*k)),h=Math.max(16,Math.round(H*k)); disegna(p,t,fbo("ant",w,h).fbo,w,h,senzaLook);
+        GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER,0); GLES30.glViewport(0,0,W,H); GLES30.glDisable(GLES30.GL_BLEND); usa(F_BLUR); lega(0,fbo("ant",w,h).tex,"t"); GLES30.glUniform2f(l("d"),0,0); quad(); }
     private void pulisci(){
         if(giro%60!=0) return; for(Iterator<Tex> i=fbo.values().iterator();i.hasNext();){ Tex t=i.next(); if(t.uso<giro-90){ libera(t); i.remove(); } } storia.keySet().removeIf(k->!dec.containsKey(k));
         for(Iterator<Tex> i=img.values().iterator();i.hasNext();){ Tex t=i.next(); if(t.uso<giro-600){ if(t.tex!=0) libera(t); i.remove(); } }
@@ -136,7 +141,11 @@ public class Compositore {
         float[] r=riquadro(c,W,H); boolean g=((c.rotSorgente+c.rot)%180)!=0; float dw=(g?r[1]:r[0])*Math.max(.2f,c.scala),dh=(g?r[0]:r[1])*Math.max(.2f,c.scala); int sw=Math.max(16,c.w),sh=Math.max(16,c.h); float k=Math.min(1,Math.max(dw/sw,dh/sh)); int w=Math.max(8,Math.round(sw*k)),h=Math.max(8,Math.round(sh*k)); int mx=4096; if(Math.max(w,h)>mx){ float q=mx/(float)Math.max(w,h); w*=q; h*=q; }
         Tex a=fbo("a"+n,w,h); Decoder d=null;
         if(c.tipo==Clip.IMMAGINE){ Tex i=img(c.uri); if(i==null) return null; su(a); usa(F_2D); lega(0,i.tex,"t"); GLES30.glUniform1f(l("uA"),1); quad(); }
-        else { d=dec.get(c.id); if(d==null) dec.put(c.id,d=new Decoder(ctx,c.uri)); long s=Math.max(c.in,Math.min(c.out-1,c.sorgente(t))); if(!d.fotogramma(s)){ if(d.errore!=null) errore=c.nome+": "+d.errore; return null; }
+        else { d=dec.get(c.id); if(d==null) dec.put(c.id,d=new Decoder(ctx,c.uri)); long s=Math.max(c.in,Math.min(c.out-1,c.sorgente(t))); boolean ok=d.fotogramma(s);
+            if(!ok&&d.errore!=null&&ritentati.add(c.id)){ // troppi video aperti insieme: si liberano quelli non in uso e si riprova una volta
+                for(Iterator<Map.Entry<String,Decoder>> it=dec.entrySet().iterator();it.hasNext();){ Map.Entry<String,Decoder> e=it.next(); if(e.getKey().equals(c.id)||!attivi.contains(e.getKey())){ e.getValue().chiudi(); it.remove(); } }
+                android.os.SystemClock.sleep(150); dec.put(c.id,d=new Decoder(ctx,c.uri)); ok=d.fotogramma(s); }
+            if(!ok){ if(d.errore!=null) errore=c.nome+": "+d.errore; return null; }
             su(a); usa(F_OES); GLES30.glActiveTexture(GLES30.GL_TEXTURE0); GLES30.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES,d.tex); GLES30.glUniform1i(l("t"),0); GLES30.glUniformMatrix4fv(l("tm"),1,false,d.matrice,0); float[] q={0,0,0,1};
             if(c.stab){ Moto m=moto.get(c.id); if(m==null){ File f=fileMoto(ctx,c.uri); try{ m=f.exists()?Moto.carica(f):new Moto(); }catch(Exception e){ m=new Moto(); } moto.put(c.id,m); } m.prepara(c.stabForza); q=m.correzione(d.pts); }
             GLES30.glUniform4f(l("uS"),q[0],q[1],q[2],0); GLES30.glUniform1f(l("uZ"),q[3]); GLES30.glUniform1f(l("uR"),c.h/(float)Math.max(1,c.w)); quad(); GLES30.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES,0); }
@@ -155,6 +164,6 @@ public class Compositore {
     byte[] grigio(Decoder d,int w,int h){ giro++; GLES30.glBindVertexArray(vao); Tex a=fbo("an",w,h); su(a); usa(F_OES); GLES30.glActiveTexture(GLES30.GL_TEXTURE0); GLES30.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES,d.tex); GLES30.glUniform1i(l("t"),0); GLES30.glUniformMatrix4fv(l("tm"),1,false,d.matrice,0); GLES30.glUniform4f(l("uS"),0,0,0,0); GLES30.glUniform1f(l("uZ"),1); GLES30.glUniform1f(l("uR"),1); quad();
         ByteBuffer b=ByteBuffer.allocateDirect(w*h*4); GLES30.glReadPixels(0,0,w,h,GLES30.GL_RGBA,GLES30.GL_UNSIGNED_BYTE,b); byte[] q=new byte[w*h*4],o=new byte[w*h]; b.get(q); for(int y=0;y<h;y++) for(int x=0;x<w;x++){ int i=((h-1-y)*w+x)*4; o[y*w+x]=(byte)(((q[i]&255)*77+(q[i+1]&255)*150+(q[i+2]&255)*29)>>8); } return o; }
     public Bitmap cattura(Project p,long t,int W,int H,String senza){ Tex x=fbo("cat",W,H); disegna(p,t,x.fbo,W,H,senza); GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER,x.fbo); ByteBuffer b=ByteBuffer.allocateDirect(W*H*4); GLES30.glReadPixels(0,0,W,H,GLES30.GL_RGBA,GLES30.GL_UNSIGNED_BYTE,b); Bitmap m=Bitmap.createBitmap(W,H,Bitmap.Config.ARGB_8888); m.copyPixelsFromBuffer(b); android.graphics.Matrix z=new android.graphics.Matrix(); z.setScale(1,-1); return Bitmap.createBitmap(m,0,0,W,H,z,false); }
-    public void liberaDecoder(){ for(Decoder d:dec.values()) d.chiudi(); dec.clear(); storia.clear(); }
+    public void liberaDecoder(){ for(Decoder d:dec.values()) d.chiudi(); dec.clear(); storia.clear(); ritentati.clear(); }
     public void chiudi(){ liberaDecoder(); for(Tex t:fbo.values()) libera(t); for(Tex t:img.values()) if(t.tex!=0) libera(t); fbo.clear(); img.clear(); }
 }
