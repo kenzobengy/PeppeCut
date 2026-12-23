@@ -2,7 +2,7 @@ plugins { id 'com.android.application' }
 android {
     namespace 'it.peppecut'
     compileSdk 35
-    defaultConfig { applicationId 'it.peppecut'; minSdk 29; targetSdk 34; versionCode 7; versionName 'V07'; testInstrumentationRunner 'it.peppecut.Prova' }
+    defaultConfig { applicationId 'it.peppecut'; minSdk 29; targetSdk 34; versionCode 8; versionName 'V08'; testInstrumentationRunner 'it.peppecut.Prova' }
     // Firma fissa: ogni versione si installa sopra la precedente
     signingConfigs { peppe { storeFile file('peppecut.jks'); storePassword 'peppecut'; keyAlias 'peppe'; keyPassword 'peppecut' } }
     buildTypes {

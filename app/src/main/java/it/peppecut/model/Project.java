@@ -13,6 +13,7 @@ public class Project {
     public static synchronized String nuovoId(){ return Long.toString(System.currentTimeMillis()&0xffffffffL,36)+Integer.toString(RND.nextInt(1<<24),36); }
 
     public static class Filigrana { public String uri=""; public float x=.40f,y=-.40f,dim=16,opacita=.7f; public boolean on=true; /** 0 automatica, 1 segue ogni dissolvenza, 2 sempre visibile */ public int modo=0; }
+    /** Cosa si vede dove il video principale non copre il quadro: 0 nero, 1 copia sfocata. */ public int sfondo;
     /** Volume generale del mixer. */ public float volume=1;
     /** Copertina: clip e istante sorgente da mostrare solo nel primo fotogramma. */ public String copClip=""; public long copUs;
 
@@ -82,6 +83,12 @@ public class Project {
             if(tutte&&c.trans==Clip.T_NERO){ long td=transEffettiva(0,i); if(td>0&&t<c.start+td) f=Math.min(f,Math.abs((t-c.start)/(float)td*2-1)); } }
         return lim(f); }
     private static float lim(float x){ return Math.max(0,Math.min(1,x)); }
+    /** Vero se il video principale ha proporzioni diverse dal formato, quindi avanzano bande oppure si tagliano i bordi. */
+    public boolean proporzioniDiverse(){ for(Clip c:tracce[0].clip){ boolean g=(c.rotSorgente+c.rot)%180!=0; float w=c.w*(1-c.cl-c.cr),h=c.h*(1-c.ct-c.cb),r=g?h/w:w/h; if(Math.abs(r*ah/aw-1)>.01f) return true; } return false; }
+    /** 0 bande nere, 1 riempi, 2 sfondo sfocato. */
+    public int riempimento(){ boolean t=!tracce[0].clip.isEmpty(); for(Clip c:tracce[0].clip) if(!c.riempi) t=false; return t?1:sfondo==1?2:0; }
+    public void setRiempimento(int i){ for(Clip c:tracce[0].clip) c.riempi=i==1; sfondo=i==2?1:0; }
+    public static String nomeFormato(int w,int h){ return (w>h?"Orizzontale ":w<h?"Verticale ":"Quadrato ")+w+":"+h; }
     public int tracciaDi(Clip c){ for(int i=0;i<NT;i++) for(Clip k:tracce[i].clip) if(k.id.equals(c.id)) return i; return -1; }
     public Clip trova(String id){ if(id!=null) for(Traccia t:tracce) for(Clip c:t.clip) if(c.id.equals(id)) return c; return null; }
     public Titolo trovaTitolo(String id){ if(id!=null) for(Titolo t:titoli) if(t.id.equals(id)) return t; return null; }
@@ -104,7 +111,7 @@ public class Project {
             for(Traccia t:tracce){ JSONArray cs=new JSONArray(),fs=new JSONArray(); for(Clip c:t.clip) cs.put(c.toJson()); for(Fx f:t.catena) fs.put(f.toJson());
                 ts.put(new JSONObject().put("clip",cs).put("fx",fs).put("vol",(double)t.volume).put("muta",t.muta)); }
             o.put("tracce",ts); JSONArray tt=new JSONArray(); for(Titolo t:titoli) tt.put(t.toJson()); o.put("titoli",tt);
-            o.put("fil",new JSONObject().put("uri",filigrana.uri).put("x",(double)filigrana.x).put("y",(double)filigrana.y).put("dim",(double)filigrana.dim).put("op",(double)filigrana.opacita).put("on",filigrana.on).put("modo",filigrana.modo)); o.put("volm",(double)volume).put("copc",copClip).put("copu",copUs);
+            o.put("fil",new JSONObject().put("uri",filigrana.uri).put("x",(double)filigrana.x).put("y",(double)filigrana.y).put("dim",(double)filigrana.dim).put("op",(double)filigrana.opacita).put("on",filigrana.on).put("modo",filigrana.modo)); o.put("volm",(double)volume).put("copc",copClip).put("copu",copUs).put("sfo",sfondo);
             return o;
         }catch(JSONException e){ throw new RuntimeException(e); }
     }
@@ -117,7 +124,7 @@ public class Project {
                 JSONArray cs=q.optJSONArray("clip"),fs=q.optJSONArray("fx"); if(cs!=null) for(int j=0;j<cs.length();j++) t.clip.add(Clip.from(cs.getJSONObject(j))); if(fs!=null) for(int j=0;j<fs.length();j++) t.catena.add(Fx.from(fs.getJSONObject(j))); }
             JSONArray tt=o.optJSONArray("titoli"); if(tt!=null) for(int i=0;i<tt.length();i++) p.titoli.add(Titolo.from(tt.getJSONObject(i)));
             JSONObject f=o.optJSONObject("fil"); if(f!=null){ p.filigrana.uri=f.optString("uri"); p.filigrana.x=(float)f.optDouble("x",.4); p.filigrana.y=(float)f.optDouble("y",-.4); p.filigrana.dim=(float)f.optDouble("dim",16); p.filigrana.opacita=(float)f.optDouble("op",.7); p.filigrana.on=f.optBoolean("on",true); p.filigrana.modo=f.optInt("modo",0); }
-            p.volume=(float)o.optDouble("volm",1); p.copClip=o.optString("copc",""); p.copUs=o.optLong("copu");
+            p.volume=(float)o.optDouble("volm",1); p.copClip=o.optString("copc",""); p.copUs=o.optLong("copu"); p.sfondo=o.optInt("sfo",0);
             p.sistema(); return p;
         }catch(JSONException e){ throw new RuntimeException(e); }
     }

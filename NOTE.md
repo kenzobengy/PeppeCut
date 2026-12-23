@@ -1,9 +1,10 @@
-**Novità V07**
-- Galleria interna per importare: dall'anteprima, Indietro riporta esattamente dove eri
-- Frecce per passare al file precedente o successivo durante l'anteprima
-- "Video" ora si chiama "Importa"
-- Se il telefono interrompe il video, l'anteprima si riprende da sola invece di restare nera; altrimenti spiega il motivo
-- L'aggiornamento si scarica dal browser: l'app non chiede più il permesso di installare altre app
+**Novità V08**
+- Il cambio di formato si vede: il quadro si trasforma, ha un bordo e fuori è grigio
+- Quando avanzano bande scegli tu: bande nere, riempi o sfondo sfocato
+- Tasto del formato sempre visibile in alto
+- Rotellina durante i caricamenti e conferme brevi sull'anteprima
+- Un tocco sull'anteprima toglie la selezione
+- Controllo aggiornamenti a ogni ritorno nella schermata iniziale e tasto "Cerca aggiornamenti"
 
 Montaggio video per telefono e tablet Android (da Android 10).
 

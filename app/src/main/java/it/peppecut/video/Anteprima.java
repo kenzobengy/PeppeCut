@@ -9,14 +9,14 @@ import it.peppecut.model.Project;
 
 /** Anteprima in tempo reale: un thread disegna, uno suona. L'orologio è quello dell'audio. */
 public class Anteprima implements SurfaceHolder.Callback {
-    public interface Ascolto { void tempo(long us); void stato(boolean suona); void errore(String s); /** Motivo per cui un video non si vede, null quando torna a posto. */ void guasto(String s); }
+    public interface Ascolto { void tempo(long us); void stato(boolean suona); void errore(String s); /** Motivo per cui un video non si vede, null quando torna a posto. */ void guasto(String s); /** Lavoro lungo in corso, null quando finisce. */ void lavoro(String s); }
     private final Context ctx; private final HandlerThread ht=new HandlerThread("anteprima",android.os.Process.THREAD_PRIORITY_DISPLAY); private final Handler gl; private final Handler ui=new Handler(Looper.getMainLooper());
     private Egl egl; private Compositore comp; private volatile Project p; private volatile long pos; private volatile boolean suona,chiuso; private Suono suono; public final Mixer mixer; private final Ascolto asc;
     public volatile String senzaLook; private boolean inCoda; private long lento; public volatile float qualita=1; public volatile boolean auto=true; private volatile float qa=1; private SurfaceHolder holder; private int vw,vh; private String ultimoErr="",ultimoGuasto;
 
     public Anteprima(Context c,Ascolto a){ ctx=c; asc=a; mixer=new Mixer(AudioStore.get(c)); ht.start(); gl=new Handler(ht.getLooper()); gl.post(()->{ try{ egl=new Egl(); comp=new Compositore(ctx); comp.anteprima=true; }catch(RuntimeException e){ err(e.getMessage()); } }); }
     /** Fotogrammi del montaggio agli istanti dati, disegnati sul thread grafico. */
-    public void catture(long[] ts,int W,int H,java.util.function.Consumer<android.graphics.Bitmap[]> r){ Project q=p; gl.post(()->{ android.graphics.Bitmap[] b=new android.graphics.Bitmap[ts.length]; try{ Project z=q.copia(); z.vIn=z.vOut=0; for(int i=0;i<ts.length;i++) b[i]=comp.cattura(z,ts[i],W,H,null); }catch(RuntimeException e){ err(e.getMessage()); } ui.post(()->r.accept(b)); aggiorna(); }); }
+    public void catture(long[] ts,int W,int H,java.util.function.Consumer<android.graphics.Bitmap[]> r){ Project q=p; asc.lavoro("Cerco i fotogrammi migliori…"); gl.post(()->{ android.graphics.Bitmap[] b=new android.graphics.Bitmap[ts.length]; try{ Project z=q.copia(); z.vIn=z.vOut=0; for(int i=0;i<ts.length;i++) b[i]=comp.cattura(z,ts[i],W,H,null); }catch(RuntimeException e){ err(e.getMessage()); } ui.post(()->{ asc.lavoro(null); r.accept(b); }); aggiorna(); }); }
     private void err(String s){ if(s!=null&&!s.equals(ultimoErr)){ ultimoErr=s; ui.post(()->asc.errore(s)); } }
     public void setProject(Project q){ Project c=q.copia(); p=c; synchronized(mixer){ mixer.setProject(c); } aggiorna(); }
     public long posizione(){ return pos; } public boolean suona(){ return suona; }
@@ -28,7 +28,10 @@ public class Anteprima implements SurfaceHolder.Callback {
 
     private final Runnable giro=new Runnable(){ public void run(){ if(!suona||chiuso) return; Suono s=suono; long t=s.ora(); Project q=p; if(t>=q.durata()){ ui.post(()->{ ferma(); }); pos=q.durata()-1; return; } pos=t; long a=System.nanoTime(); boolean ok=disegna(); long ms=(System.nanoTime()-a)/1_000_000; ui.post(()->asc.tempo(pos));
         if(auto){ lento=(lento*7+ms*8)/8; if(lento/8>45&&qa>.4f){ qa*=.75f; lento=0; } } if(!ok) SystemClock.sleep(15); gl.post(this); } };
-    private boolean disegna(){ Project q=p; if(q==null||egl==null||comp==null||!egl.haSuperficie()) return false; try{ comp.guasto=null; comp.riprova=false; comp.disegnaRidotto(q,pos,egl.larghezza(),egl.altezza(),(auto?qa:1)*qualita,senzaLook); egl.scambia(); if(comp.errore!=null){ err(comp.errore); comp.errore=null; } else ultimoErr=""; String g=comp.guasto; if(!java.util.Objects.equals(g,ultimoGuasto)){ ultimoGuasto=g; if(g!=null) it.peppecut.Diario.scrivi("video non visibile a "+pos/1000+" ms"); ui.post(()->asc.guasto(g)); } if(g!=null&&comp.riprova&&!suona) gl.postDelayed(this::aggiorna,700); return true; }catch(RuntimeException e){ err(e.getMessage()); return false; } }
+    /** Se un disegno dura più di un quarto di secondo si mostra la rotellina. */ private final Runnable lento1=()->asc.lavoro("Carico il video…");
+    private boolean disegna(){ ui.postDelayed(lento1,250); try{ return disegna0(); }finally{ ui.removeCallbacks(lento1); if(System.nanoTime()-t0>240_000_000L) ui.post(()->asc.lavoro(null)); } }
+    private long t0;
+    private boolean disegna0(){ t0=System.nanoTime(); Project q=p; if(q==null||egl==null||comp==null||!egl.haSuperficie()) return false; try{ comp.guasto=null; comp.riprova=false; comp.disegnaRidotto(q,pos,egl.larghezza(),egl.altezza(),(auto?qa:1)*qualita,senzaLook); egl.scambia(); if(comp.errore!=null){ err(comp.errore); comp.errore=null; } else ultimoErr=""; String g=comp.guasto; if(!java.util.Objects.equals(g,ultimoGuasto)){ ultimoGuasto=g; if(g!=null) it.peppecut.Diario.scrivi("video non visibile a "+pos/1000+" ms"); ui.post(()->asc.guasto(g)); } if(g!=null&&comp.riprova&&!suona) gl.postDelayed(this::aggiorna,700); return true; }catch(RuntimeException e){ err(e.getMessage()); return false; } }
 
     // ---- superficie ----
     public void collega(SurfaceView v){ holder=v.getHolder(); holder.addCallback(this); }
