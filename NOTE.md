@@ -1,10 +1,6 @@
-**Novità V08**
-- Il cambio di formato si vede: il quadro si trasforma, ha un bordo e fuori è grigio
-- Quando avanzano bande scegli tu: bande nere, riempi o sfondo sfocato
-- Tasto del formato sempre visibile in alto
-- Rotellina durante i caricamenti e conferme brevi sull'anteprima
-- Un tocco sull'anteprima toglie la selezione
-- Controllo aggiornamenti a ogni ritorno nella schermata iniziale e tasto "Cerca aggiornamenti"
+**Novità V09**
+- Corretto il video nero sui telefoni in cui il decodificatore del chip si blocca: l'app passa subito a quello di Android e se lo ricorda
+- Dall'occhio in alto si può scegliere la decodifica: automatica, chip o sicura
 
 Montaggio video per telefono e tablet Android (da Android 10).
 

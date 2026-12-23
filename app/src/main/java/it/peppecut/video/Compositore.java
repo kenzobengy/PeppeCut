@@ -158,11 +158,11 @@ public class Compositore {
         Tex a=fbo("a"+n,w,h); Decoder d=null;
         if(c.tipo==Clip.IMMAGINE){ Tex i=img(c.uri); if(i==null) return null; su(a); usa(F_2D); lega(0,i.tex,"t"); GLES30.glUniform1f(l("uA"),1); quad(); }
         else { d=dec.get(c.id); if(d==null) dec.put(c.id,d=new Decoder(ctx,c.uri)); long s=Math.max(c.in,Math.min(c.out-1,c.sorgente(t))); boolean ok=d.fotogramma(s);
-            // il chip può togliere il decodificatore all'app in qualsiasi momento: si ricrea, e dal terzo tentativo si usa quello software
+            // il chip può togliere il decodificatore all'app in qualsiasi momento: si ricrea, subito con quello software
             if(!ok&&d.errore!=null){ long[] gu=guasti.get(c.id); if(gu==null) guasti.put(c.id,gu=new long[2]);
                 while(!ok&&d.errore!=null&&gu[0]<8){ long ora=System.nanoTime(); if(ora<gu[1]){ if(anteprima) break; android.os.SystemClock.sleep((gu[1]-ora)/1_000_000+1); }
                     gu[0]++; for(Iterator<Map.Entry<String,Decoder>> it=dec.entrySet().iterator();it.hasNext();){ Map.Entry<String,Decoder> e=it.next(); if(e.getKey().equals(c.id)||!attivi.contains(e.getKey())){ e.getValue().chiudi(); it.remove(); } }
-                    android.os.SystemClock.sleep(120); it.peppecut.Diario.scrivi("riprovo "+gu[0]+": "+c.nome); dec.put(c.id,d=new Decoder(ctx,c.uri,gu[0]>=3)); ok=d.fotogramma(s); gu[1]=System.nanoTime()+500_000_000L*gu[0]; if(anteprima) break; } }
+                    android.os.SystemClock.sleep(120); it.peppecut.Diario.scrivi("riprovo "+gu[0]+": "+c.nome); dec.put(c.id,d=new Decoder(ctx,c.uri,Decodifica.modo(ctx)==Decodifica.CHIP?0:gu[0]%2==1?1:0)); ok=d.fotogramma(s); gu[1]=System.nanoTime()+500_000_000L*gu[0]; if(anteprima) break; } }
             else if(ok&&guasti.containsKey(c.id)&&++buoni>120){ guasti.remove(c.id); buoni=0; }
             if(!ok){ if(d.errore!=null){ long[] gu=guasti.get(c.id); if(anteprima){ guasto=c.nome+": "+d.errore; riprova=gu!=null&&gu[0]<8; } else errore=c.nome+": "+d.errore; } return null; }
             su(a); usa(F_OES); GLES30.glActiveTexture(GLES30.GL_TEXTURE0); GLES30.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES,d.tex); GLES30.glUniform1i(l("t"),0); GLES30.glUniformMatrix4fv(l("tm"),1,false,d.matrice,0); float[] q={0,0,0,1};
