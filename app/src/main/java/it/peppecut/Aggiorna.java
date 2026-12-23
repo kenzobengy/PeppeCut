@@ -6,7 +6,6 @@ import android.content.pm.*;
 import android.net.Uri;
 import android.os.Build;
 import android.provider.Settings;
-import org.json.*;
 import java.io.*;
 import java.net.*;
 import java.util.function.IntConsumer;
@@ -14,15 +13,16 @@ import java.util.function.IntConsumer;
 /** Aggiornamento dall'app: cerca l'ultima versione pubblicata su GitHub, la scarica e apre l'installazione di Android. */
 public class Aggiorna extends BroadcastReceiver {
     public static class Versione { public String nome,url; public int numero; }
+    private static final String BASE="https://github.com/kenzobengy/PeppeCut/releases";
     public static volatile String esito;
     public static long attuale(Context c){ try{ return c.getPackageManager().getPackageInfo(c.getPackageName(),0).getLongVersionCode(); }catch(Exception e){ return Long.MAX_VALUE; } }
     private static HttpURLConnection apri(String u) throws IOException { HttpURLConnection h=(HttpURLConnection)new URL(u).openConnection(); h.setConnectTimeout(10000); h.setReadTimeout(20000); h.setRequestProperty("User-Agent","PeppeCut"); if(h.getResponseCode()!=200) throw new IOException("Risposta "+h.getResponseCode()); return h; }
 
     /** La versione pubblicata, se è più nuova di quella indicata; altrimenti null. */
     public static Versione cerca(long attuale) throws Exception {
-        HttpURLConnection h=apri("https://api.github.com/repos/kenzobengy/PeppeCut/releases/latest"); try(InputStream i=h.getInputStream()){
-            ByteArrayOutputStream o=new ByteArrayOutputStream(); byte[] b=new byte[8192]; int n; while((n=i.read(b))>0) o.write(b,0,n); JSONObject j=new JSONObject(o.toString("UTF-8")); Versione v=new Versione(); v.nome=j.getString("tag_name"); v.numero=Integer.parseInt(v.nome.replaceAll("\\D","")); JSONArray a=j.getJSONArray("assets");
-            for(int k=0;k<a.length();k++) if(a.getJSONObject(k).getString("name").endsWith(".apk")) v.url=a.getJSONObject(k).getString("browser_download_url"); return v.url!=null&&v.numero>attuale?v:null; } finally { h.disconnect(); }
+        // la pagina "latest" rimanda all'ultima versione: a differenza dell'API di GitHub non ha un limite di richieste
+        HttpURLConnection h=(HttpURLConnection)new URL(BASE+"/latest").openConnection(); h.setInstanceFollowRedirects(false); h.setConnectTimeout(10000); h.setReadTimeout(20000); h.setRequestProperty("User-Agent","PeppeCut");
+        try{ String l=h.getHeaderField("Location"); if(l==null||!l.contains("/tag/V")) throw new IOException("Risposta "+h.getResponseCode()); Versione v=new Versione(); v.nome=l.substring(l.lastIndexOf('/')+1); v.numero=Integer.parseInt(v.nome.replaceAll("\\D","")); v.url=BASE+"/download/"+v.nome+"/PeppeCut_"+v.nome+".apk"; return v.numero>attuale?v:null; } finally { h.disconnect(); }
     }
     public static File scarica(Context c,Versione v,IntConsumer prog) throws Exception {
         File f=new File(c.getCacheDir(),"aggiornamento.apk"); HttpURLConnection h=apri(v.url); try(InputStream i=h.getInputStream();OutputStream o=new FileOutputStream(f)){ long tot=h.getContentLengthLong(),fatti=0; byte[] b=new byte[65536]; int n; while((n=i.read(b))>0){ o.write(b,0,n); fatti+=n; if(tot>0) prog.accept((int)(fatti*100/tot)); } } finally { h.disconnect(); }
