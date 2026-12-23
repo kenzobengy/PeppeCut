@@ -46,7 +46,8 @@ public class Compositore {
     static class Tex { int tex,fbo,w,h; long uso; }
     private final Map<String,Tex> fbo=new HashMap<>(); private final Map<String,Decoder> dec=new HashMap<>(); private final Map<String,Tex> img=new HashMap<>();
     private final Map<String,long[]> storia=new HashMap<>(); private final Map<String,Moto> moto=new HashMap<>(); private final Map<String,String> curve=new HashMap<>();
-    private final Set<String> ritentati=new HashSet<>(),attivi=new HashSet<>(); private long giro; public volatile String errore; public boolean anteprima;
+    private final Map<String,long[]> guasti=new HashMap<>(); private int buoni; private final Set<String> attivi=new HashSet<>();
+    /** Solo in anteprima: perché un video non si vede, e se vale la pena ridisegnare per riprovare. */ public String guasto; public boolean riprova; private long giro; public volatile String errore; public boolean anteprima;
 
     public Compositore(Context c){ ctx=c.getApplicationContext(); int[] a=new int[1]; GLES30.glGenVertexArrays(1,a,0); vao=a[0]; GLES30.glBindVertexArray(vao); GLES30.glGenBuffers(1,a,0); GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER,a[0]);
         FloatBuffer b=ByteBuffer.allocateDirect(32).order(ByteOrder.nativeOrder()).asFloatBuffer(); b.put(new float[]{0,0,1,0,0,1,1,1}).position(0); GLES30.glBufferData(GLES30.GL_ARRAY_BUFFER,32,b,GLES30.GL_STATIC_DRAW); GLES30.glEnableVertexAttribArray(0); GLES30.glVertexAttribPointer(0,2,GLES30.GL_FLOAT,false,0,0); }
@@ -148,10 +149,13 @@ public class Compositore {
         Tex a=fbo("a"+n,w,h); Decoder d=null;
         if(c.tipo==Clip.IMMAGINE){ Tex i=img(c.uri); if(i==null) return null; su(a); usa(F_2D); lega(0,i.tex,"t"); GLES30.glUniform1f(l("uA"),1); quad(); }
         else { d=dec.get(c.id); if(d==null) dec.put(c.id,d=new Decoder(ctx,c.uri)); long s=Math.max(c.in,Math.min(c.out-1,c.sorgente(t))); boolean ok=d.fotogramma(s);
-            if(!ok&&d.errore!=null&&ritentati.add(c.id)){ // troppi video aperti insieme: si liberano quelli non in uso e si riprova una volta
-                for(Iterator<Map.Entry<String,Decoder>> it=dec.entrySet().iterator();it.hasNext();){ Map.Entry<String,Decoder> e=it.next(); if(e.getKey().equals(c.id)||!attivi.contains(e.getKey())){ e.getValue().chiudi(); it.remove(); } }
-                android.os.SystemClock.sleep(150); dec.put(c.id,d=new Decoder(ctx,c.uri)); ok=d.fotogramma(s); } else if(ok) ritentati.remove(c.id);
-            if(!ok){ if(d.errore!=null) errore=c.nome+": "+d.errore; return null; }
+            // il chip può togliere il decodificatore all'app in qualsiasi momento: si ricrea, e dal terzo tentativo si usa quello software
+            if(!ok&&d.errore!=null){ long[] g=guasti.get(c.id); if(g==null) guasti.put(c.id,g=new long[2]);
+                while(!ok&&d.errore!=null&&g[0]<8){ long ora=System.nanoTime(); if(ora<g[1]){ if(anteprima) break; android.os.SystemClock.sleep((g[1]-ora)/1_000_000+1); }
+                    g[0]++; for(Iterator<Map.Entry<String,Decoder>> it=dec.entrySet().iterator();it.hasNext();){ Map.Entry<String,Decoder> e=it.next(); if(e.getKey().equals(c.id)||!attivi.contains(e.getKey())){ e.getValue().chiudi(); it.remove(); } }
+                    android.os.SystemClock.sleep(120); it.peppecut.Diario.scrivi("riprovo "+g[0]+": "+c.nome); dec.put(c.id,d=new Decoder(ctx,c.uri,g[0]>=3)); ok=d.fotogramma(s); g[1]=System.nanoTime()+500_000_000L*g[0]; if(anteprima) break; } }
+            else if(ok&&guasti.containsKey(c.id)&&++buoni>120){ guasti.remove(c.id); buoni=0; }
+            if(!ok){ if(d.errore!=null){ long[] g=guasti.get(c.id); if(anteprima){ guasto=c.nome+": "+d.errore; riprova=g!=null&&g[0]<8; } else errore=c.nome+": "+d.errore; } return null; }
             su(a); usa(F_OES); GLES30.glActiveTexture(GLES30.GL_TEXTURE0); GLES30.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES,d.tex); GLES30.glUniform1i(l("t"),0); GLES30.glUniformMatrix4fv(l("tm"),1,false,d.matrice,0); float[] q={0,0,0,1};
             if(c.stab){ Moto m=moto.get(c.id); if(m==null){ File f=fileMoto(ctx,c.uri); try{ m=f.exists()?Moto.carica(f):new Moto(); }catch(Exception e){ m=new Moto(); } moto.put(c.id,m); } m.prepara(c.stabForza); q=m.correzione(d.pts); }
             GLES30.glUniform4f(l("uS"),q[0],q[1],q[2],0); GLES30.glUniform1f(l("uZ"),q[3]); GLES30.glUniform1f(l("uR"),c.h/(float)Math.max(1,c.w)); quad(); GLES30.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES,0); }
@@ -170,6 +174,6 @@ public class Compositore {
     byte[] grigio(Decoder d,int w,int h){ giro++; GLES30.glBindVertexArray(vao); Tex a=fbo("an",w,h); su(a); usa(F_OES); GLES30.glActiveTexture(GLES30.GL_TEXTURE0); GLES30.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES,d.tex); GLES30.glUniform1i(l("t"),0); GLES30.glUniformMatrix4fv(l("tm"),1,false,d.matrice,0); GLES30.glUniform4f(l("uS"),0,0,0,0); GLES30.glUniform1f(l("uZ"),1); GLES30.glUniform1f(l("uR"),1); quad();
         ByteBuffer b=ByteBuffer.allocateDirect(w*h*4); GLES30.glReadPixels(0,0,w,h,GLES30.GL_RGBA,GLES30.GL_UNSIGNED_BYTE,b); byte[] q=new byte[w*h*4],o=new byte[w*h]; b.get(q); for(int y=0;y<h;y++) for(int x=0;x<w;x++){ int i=((h-1-y)*w+x)*4; o[y*w+x]=(byte)(((q[i]&255)*77+(q[i+1]&255)*150+(q[i+2]&255)*29)>>8); } return o; }
     public Bitmap cattura(Project p,long t,int W,int H,String senza){ Tex x=fbo("cat",W,H); disegna(p,t,x.fbo,W,H,senza); GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER,x.fbo); ByteBuffer b=ByteBuffer.allocateDirect(W*H*4); GLES30.glReadPixels(0,0,W,H,GLES30.GL_RGBA,GLES30.GL_UNSIGNED_BYTE,b); Bitmap m=Bitmap.createBitmap(W,H,Bitmap.Config.ARGB_8888); m.copyPixelsFromBuffer(b); android.graphics.Matrix z=new android.graphics.Matrix(); z.setScale(1,-1); return Bitmap.createBitmap(m,0,0,W,H,z,false); }
-    public void liberaDecoder(){ for(Decoder d:dec.values()) d.chiudi(); dec.clear(); storia.clear(); ritentati.clear(); }
+    public void liberaDecoder(){ for(Decoder d:dec.values()) d.chiudi(); dec.clear(); storia.clear(); guasti.clear(); }
     public void chiudi(){ liberaDecoder(); for(Tex t:fbo.values()) libera(t); for(Tex t:img.values()) if(t.tex!=0) libera(t); fbo.clear(); img.clear(); }
 }

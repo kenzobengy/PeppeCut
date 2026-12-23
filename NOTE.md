@@ -2,6 +2,7 @@
 - Galleria interna per importare: dall'anteprima, Indietro riporta esattamente dove eri
 - Frecce per passare al file precedente o successivo durante l'anteprima
 - "Video" ora si chiama "Importa"
+- Se il telefono interrompe il video, l'anteprima si riprende da sola invece di restare nera; altrimenti spiega il motivo
 - L'aggiornamento si scarica dal browser: l'app non chiede più il permesso di installare altre app
 
 Montaggio video per telefono e tablet Android (da Android 10).

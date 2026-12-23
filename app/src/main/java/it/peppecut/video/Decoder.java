@@ -7,6 +7,7 @@ import android.net.Uri;
 import android.opengl.*;
 import android.os.*;
 import android.view.Surface;
+import it.peppecut.Diario;
 import java.nio.ByteBuffer;
 import java.util.concurrent.*;
 
@@ -19,23 +20,28 @@ public class Decoder {
     private boolean finIn,finOut; private int pend=-1; private long pendPts; private final MediaCodec.BufferInfo bi=new MediaCodec.BufferInfo();
     public long pts=-1; private boolean inviati; private boolean chiuso; private boolean primo; private long cercato=Long.MIN_VALUE; private final java.util.TreeSet<Long> attesi=new java.util.TreeSet<>();
 
-    public Decoder(Context ctx,String uri){
+    private final boolean software; private String codec="";
+    public Decoder(Context ctx,String uri){ this(ctx,uri,false); }
+    /** @param software usa il decodificatore di Android invece di quello del chip, più lento ma sempre disponibile */
+    public Decoder(Context ctx,String uri,boolean software){ this.software=software;
         int[] t=new int[1]; GLES30.glGenTextures(1,t,0); tex=t[0]; GLES30.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES,tex);
         GLES30.glTexParameteri(GLES11Ext.GL_TEXTURE_EXTERNAL_OES,GLES30.GL_TEXTURE_MIN_FILTER,GLES30.GL_LINEAR); GLES30.glTexParameteri(GLES11Ext.GL_TEXTURE_EXTERNAL_OES,GLES30.GL_TEXTURE_MAG_FILTER,GLES30.GL_LINEAR);
         GLES30.glTexParameteri(GLES11Ext.GL_TEXTURE_EXTERNAL_OES,GLES30.GL_TEXTURE_WRAP_S,GLES30.GL_CLAMP_TO_EDGE); GLES30.glTexParameteri(GLES11Ext.GL_TEXTURE_EXTERNAL_OES,GLES30.GL_TEXTURE_WRAP_T,GLES30.GL_CLAMP_TO_EDGE);
         st=new SurfaceTexture(tex); st.setOnFrameAvailableListener(x->pronto.release(),new Handler(HT.getLooper())); sup=new Surface(st);
-        apertura=APRI.submit(()->{ try{ apri(ctx.getApplicationContext(),uri); }catch(Throwable e){ errore=e.getMessage()==null?e.toString():e.getMessage(); } });
+        apertura=APRI.submit(()->{ try{ apri(ctx.getApplicationContext(),uri); }catch(Throwable e){ errore=e.getMessage()==null?e.toString():e.getMessage(); Diario.scrivi("apertura non riuscita: "+e); } });
     }
     private void apri(Context ctx,String uri) throws Exception {
         ex=new MediaExtractor(); ex.setDataSource(ctx,Uri.parse(uri),null); MediaFormat f=null;
         for(int i=0;i<ex.getTrackCount();i++){ MediaFormat q=ex.getTrackFormat(i); if(q.getString(MediaFormat.KEY_MIME).startsWith("video/")){ ex.selectTrack(i); f=q; break; } }
         if(f==null) throw new Exception("Nessuna traccia video"); f.setInteger(MediaFormat.KEY_ROTATION,0);
         if(Build.VERSION.SDK_INT>=31) f.setInteger(MediaFormat.KEY_COLOR_TRANSFER_REQUEST,MediaFormat.COLOR_TRANSFER_SDR_VIDEO); // i video HDR vengono convertiti in SDR
-        tipo=f.getString(MediaFormat.KEY_MIME).replace("video/","")+" "+f.getInteger(MediaFormat.KEY_WIDTH)+"×"+f.getInteger(MediaFormat.KEY_HEIGHT); MediaCodec c=MediaCodec.createDecoderByType(f.getString(MediaFormat.KEY_MIME));
+        tipo=f.getString(MediaFormat.KEY_MIME).replace("video/","")+" "+f.getInteger(MediaFormat.KEY_WIDTH)+"×"+f.getInteger(MediaFormat.KEY_HEIGHT); MediaCodec c=crea(f.getString(MediaFormat.KEY_MIME));
         try{ c.configure(f,sup,null,0); c.start(); }
-        catch(Exception e){ c.release(); f.removeKey(MediaFormat.KEY_COLOR_TRANSFER_REQUEST); c=MediaCodec.createDecoderByType(f.getString(MediaFormat.KEY_MIME)); c.configure(f,sup,null,0); c.start(); }
-        mc=c;
+        catch(Exception e){ Diario.scrivi("configurazione: "+e); c.release(); f.removeKey(MediaFormat.KEY_COLOR_TRANSFER_REQUEST); c=crea(f.getString(MediaFormat.KEY_MIME)); c.configure(f,sup,null,0); c.start(); }
+        mc=c; codec=c.getName(); Diario.scrivi("decoder "+codec+" "+tipo);
     }
+    private MediaCodec crea(String mime) throws java.io.IOException { if(software) for(MediaCodecInfo i:new MediaCodecList(MediaCodecList.REGULAR_CODECS).getCodecInfos()) if(!i.isEncoder()&&i.isSoftwareOnly()) for(String t:i.getSupportedTypes()) if(t.equalsIgnoreCase(mime)) return MediaCodec.createByCodecName(i.getName()); return MediaCodec.createDecoderByType(mime); }
+    private void guasto(String s){ errore=s; Diario.scrivi(codec+": "+s+" | pts "+pts+" pend "+pend+" fineIn "+finIn+" fineOut "+finOut); }
     private boolean aperto(){ if(apertura!=null){ try{ apertura.get(8,TimeUnit.SECONDS); }catch(Exception e){ if(errore==null) errore="Il video non si apre"; } apertura=null; } return errore==null&&mc!=null; }
     /** Vero se il codec è già partito: serve a non bloccare l'anteprima. */
     public boolean aperturaFinita(){ return apertura==null||apertura.isDone(); }
@@ -69,9 +75,9 @@ public class Decoder {
             while(prossimo(sc)){ boolean oltre=pendPts>lim; if(oltre&&pts>=0){ fatto=true; break; } int b=pend; long q=pendPts; pend=-1;
                 attesi.headSet(q,true).clear(); Long dopo=attesi.isEmpty()?null:attesi.first();
                 // si salta solo se nel video c'è di sicuro un fotogramma più vicino all'istante chiesto
-                if(dopo!=null&&dopo<=lim) mc.releaseOutputBuffer(b,false); else if(!mostra(b,q)){ errore="Il decodificatore non risponde ("+tipo+")"; return false; } primo=oltre; if(oltre){ fatto=true; break; } sc=System.nanoTime()+3_000_000_000L; }
-            if(!fatto&&!finOut){ errore="Il decodificatore non risponde ("+tipo+")"; return false; } return pts>=0;
-        }catch(IllegalStateException e){ errore="Decodifica interrotta: "+e.getMessage(); return false; }
+                if(dopo!=null&&dopo<=lim) mc.releaseOutputBuffer(b,false); else if(!mostra(b,q)){ guasto("Il decodificatore non risponde ("+tipo+")"); return false; } primo=oltre; if(oltre){ fatto=true; break; } sc=System.nanoTime()+3_000_000_000L; }
+            if(!fatto&&!finOut){ guasto("Il decodificatore non risponde ("+tipo+")"); return false; } return pts>=0;
+        }catch(MediaCodec.CodecException e){ guasto("Decodifica interrotta ("+e.getDiagnosticInfo()+")"); return false; } catch(IllegalStateException e){ guasto("Decodifica interrotta"+(e.getMessage()==null?"":": "+e.getMessage())); return false; }
     }
     /** Lettura in sequenza, un fotogramma alla volta (analisi). */
     public boolean avanti(long da){ if(chiuso||!aperto()) return false; if(!inviati&&pts<0) salta(da); if(!prossimo(System.nanoTime()+4_000_000_000L)) return false; int b=pend; pend=-1; return mostra(b,pendPts); }
