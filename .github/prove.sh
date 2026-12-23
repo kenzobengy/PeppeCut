@@ -2,6 +2,7 @@
 mkdir -p esiti
 adb install -r app/build/outputs/apk/debug/*.apk; adb install -r app/build/outputs/apk/androidTest/debug/*.apk
 adb shell pm grant it.peppecut android.permission.POST_NOTIFICATIONS
+adb shell appops set it.peppecut REQUEST_INSTALL_PACKAGES allow
 adb logcat -c
 P="it.peppecut.test/it.peppecut.Prova"
 prova(){ timeout 600 adb shell am instrument -w -e solo $1 $P > esiti/$1.txt 2>&1; }

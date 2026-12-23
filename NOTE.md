@@ -1,4 +1,8 @@
-**V05:** corretto l'errore "Il decodificatore non risponde" con i video che non partono esattamente da zero o che hanno pochi fotogrammi.
+**Novità V05**
+- Corretto l'errore "Il decodificatore non risponde" con i video che non partono esattamente da zero o che hanno pochi fotogrammi
+- Aggiornamento dall'app: quando esce una versione nuova compare il tasto "Aggiorna"
+- Formati con scritto orizzontale, verticale o quadrato
+- Tolto "Guarda un video" dalla schermata iniziale
 
 Montaggio video per telefono e tablet Android (da Android 10).
 

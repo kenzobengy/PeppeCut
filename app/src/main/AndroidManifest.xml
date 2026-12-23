@@ -4,6 +4,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
     <uses-feature android:glEsVersion="0x00030000" android:required="true"/>
     <application android:name=".App" android:label="@string/app" android:icon="@mipmap/ic_launcher" android:theme="@style/Tema" android:allowBackup="true" android:largeHeap="true" android:hardwareAccelerated="true">
         <activity android:name=".ui.HomeActivity" android:exported="true" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden">
@@ -12,6 +14,7 @@
         <activity android:name=".ui.EditorActivity" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|keyboard" android:windowSoftInputMode="adjustResize"/>
         <activity android:name=".ui.EsportaActivity" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden"/>
         <activity android:name=".ui.PlayerActivity" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden"/>
+        <receiver android:name=".Aggiorna" android:exported="false"/>
         <service android:name=".EsportaService" android:foregroundServiceType="dataSync" android:exported="false"/>
     </application>
 </manifest>
