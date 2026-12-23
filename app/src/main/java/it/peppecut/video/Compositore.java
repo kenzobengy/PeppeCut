@@ -150,12 +150,12 @@ public class Compositore {
         if(c.tipo==Clip.IMMAGINE){ Tex i=img(c.uri); if(i==null) return null; su(a); usa(F_2D); lega(0,i.tex,"t"); GLES30.glUniform1f(l("uA"),1); quad(); }
         else { d=dec.get(c.id); if(d==null) dec.put(c.id,d=new Decoder(ctx,c.uri)); long s=Math.max(c.in,Math.min(c.out-1,c.sorgente(t))); boolean ok=d.fotogramma(s);
             // il chip può togliere il decodificatore all'app in qualsiasi momento: si ricrea, e dal terzo tentativo si usa quello software
-            if(!ok&&d.errore!=null){ long[] g=guasti.get(c.id); if(g==null) guasti.put(c.id,g=new long[2]);
-                while(!ok&&d.errore!=null&&g[0]<8){ long ora=System.nanoTime(); if(ora<g[1]){ if(anteprima) break; android.os.SystemClock.sleep((g[1]-ora)/1_000_000+1); }
-                    g[0]++; for(Iterator<Map.Entry<String,Decoder>> it=dec.entrySet().iterator();it.hasNext();){ Map.Entry<String,Decoder> e=it.next(); if(e.getKey().equals(c.id)||!attivi.contains(e.getKey())){ e.getValue().chiudi(); it.remove(); } }
-                    android.os.SystemClock.sleep(120); it.peppecut.Diario.scrivi("riprovo "+g[0]+": "+c.nome); dec.put(c.id,d=new Decoder(ctx,c.uri,g[0]>=3)); ok=d.fotogramma(s); g[1]=System.nanoTime()+500_000_000L*g[0]; if(anteprima) break; } }
+            if(!ok&&d.errore!=null){ long[] gu=guasti.get(c.id); if(gu==null) guasti.put(c.id,gu=new long[2]);
+                while(!ok&&d.errore!=null&&gu[0]<8){ long ora=System.nanoTime(); if(ora<gu[1]){ if(anteprima) break; android.os.SystemClock.sleep((gu[1]-ora)/1_000_000+1); }
+                    gu[0]++; for(Iterator<Map.Entry<String,Decoder>> it=dec.entrySet().iterator();it.hasNext();){ Map.Entry<String,Decoder> e=it.next(); if(e.getKey().equals(c.id)||!attivi.contains(e.getKey())){ e.getValue().chiudi(); it.remove(); } }
+                    android.os.SystemClock.sleep(120); it.peppecut.Diario.scrivi("riprovo "+gu[0]+": "+c.nome); dec.put(c.id,d=new Decoder(ctx,c.uri,gu[0]>=3)); ok=d.fotogramma(s); gu[1]=System.nanoTime()+500_000_000L*gu[0]; if(anteprima) break; } }
             else if(ok&&guasti.containsKey(c.id)&&++buoni>120){ guasti.remove(c.id); buoni=0; }
-            if(!ok){ if(d.errore!=null){ long[] g=guasti.get(c.id); if(anteprima){ guasto=c.nome+": "+d.errore; riprova=g!=null&&g[0]<8; } else errore=c.nome+": "+d.errore; } return null; }
+            if(!ok){ if(d.errore!=null){ long[] gu=guasti.get(c.id); if(anteprima){ guasto=c.nome+": "+d.errore; riprova=gu!=null&&gu[0]<8; } else errore=c.nome+": "+d.errore; } return null; }
             su(a); usa(F_OES); GLES30.glActiveTexture(GLES30.GL_TEXTURE0); GLES30.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES,d.tex); GLES30.glUniform1i(l("t"),0); GLES30.glUniformMatrix4fv(l("tm"),1,false,d.matrice,0); float[] q={0,0,0,1};
             if(c.stab){ Moto m=moto.get(c.id); if(m==null){ File f=fileMoto(ctx,c.uri); try{ m=f.exists()?Moto.carica(f):new Moto(); }catch(Exception e){ m=new Moto(); } moto.put(c.id,m); } m.prepara(c.stabForza); q=m.correzione(d.pts); }
             GLES30.glUniform4f(l("uS"),q[0],q[1],q[2],0); GLES30.glUniform1f(l("uZ"),q[3]); GLES30.glUniform1f(l("uR"),c.h/(float)Math.max(1,c.w)); quad(); GLES30.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES,0); }
