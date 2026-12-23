@@ -1,11 +1,8 @@
-**Novità V06**
-- Anteprima con audio dei file prima di aggiungerli, con scelta di inizio e fine
-- Mixer con cursori, livelli, muto e solo; 4 tracce audio
-- Lucchetto per sganciare l'audio dal video e richiuderlo
-- Maniglie per le dissolvenze audio e incrocio automatico tra due audio sovrapposti
-- Ritaglio dell'immagine e disposizioni pronte per il PIP
-- Filigrana che segue le dissolvenze (automatica, sempre, mai)
-- Copertina nel primo fotogramma, salvabile anche come foto
+**Novità V07**
+- Galleria interna per importare: dall'anteprima, Indietro riporta esattamente dove eri
+- Frecce per passare al file precedente o successivo durante l'anteprima
+- "Video" ora si chiama "Importa"
+- L'aggiornamento si scarica dal browser: l'app non chiede più il permesso di installare altre app
 
 Montaggio video per telefono e tablet Android (da Android 10).
 
