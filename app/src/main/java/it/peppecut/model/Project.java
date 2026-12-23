@@ -42,16 +42,27 @@ public class Project {
         }
         for(int k=1;k<NT;k++){
             List<Clip> m=tracce[k].clip; Collections.sort(m,(a,b)->Long.compare(a.start,b.start)); long e=0;
-            Clip pr=null; for(Clip c:m){ if(pr!=null&&c.start<e){ long mx=k>=NV?Math.min(pr.durata(),c.durata())/2:0; if(e-c.start>mx) c.start=e-mx; } pr=c; e=c.fine(); }
+            Clip pr=null; for(int i=0;i<m.size();i++){ Clip c=m.get(i); if(k<NV&&c.trans!=0){ if(pr!=null&&pr.id.equals(c.transCon)){ c.start=e-transEffettiva(k,i); pr=c; e=c.fine(); continue; } c.trans=0; c.transCon=""; } if(pr!=null&&c.start<e){ long mx=k>=NV?Math.min(pr.durata(),c.durata())/2:0; if(e-c.start>mx) c.start=e-mx; } pr=c; e=c.fine(); }
         }
         // audio legato al video con il lucchetto: lo segue mantenendo la distanza
         for(int k=NV;k<NT;k++) for(Clip a:tracce[k].clip) if(a.legato&&!a.gruppo.isEmpty()){ Clip v=video(a.gruppo); if(v!=null) a.start=Math.max(0,v.start+a.scarto); }
     }
-    /** Durata reale della transizione d'ingresso della clip i (solo traccia 0), al massimo metà delle due clip. */
+    /** Durata reale della transizione d'ingresso della clip i (tracce video), al massimo metà delle due clip. */
     public long transEffettiva(int traccia,int i){
-        if(traccia!=0||i<=0) return 0; List<Clip> l=tracce[0].clip; Clip c=l.get(i); if(c.trans==0) return 0;
+        if(traccia>=NV||i<=0) return 0; List<Clip> l=tracce[traccia].clip; Clip c=l.get(i); if(c.trans==0||traccia>0&&!l.get(i-1).id.equals(c.transCon)) return 0;
         return Math.max(0,Math.min(c.transDur,Math.min(c.durata(),l.get(i-1).durata())/2-1));
     }
+    /** Vero se tra la clip i e quella prima può stare una transizione: su V1 sempre, sulle altre righe quando sono vicine. */
+    public boolean giunto(int k,int i){ if(k<0||k>=NV||i<=0||i>=tracce[k].clip.size()) return false; List<Clip> l=tracce[k].clip; return k==0||l.get(i).trans!=0||l.get(i).start-l.get(i-1).fine()<=500_000; }
+    public boolean haGiunti(){ for(int k=0;k<NV;k++) for(int i=1;i<tracce[k].clip.size();i++) if(giunto(k,i)) return true; return false; }
+    /** Mette o cambia la transizione tra la clip i e quella prima. Audio e video si incrociano insieme. */
+    public Clip raccorda(int k,int i,int tipo){ if(!giunto(k,i)) return null; List<Clip> l=tracce[k].clip; Clip c=l.get(i); if(c.trans==0||c.transDur<200_000) c.transDur=1_000_000; c.trans=tipo; c.transCon=k>0?l.get(i-1).id:""; sistema(); return c; }
+    public void togliRaccordo(Clip c){ c.trans=0; c.transCon=""; sistema(); }
+    /** Durata massima possibile: tre secondi oppure metà della clip più corta. */
+    public long transMassima(Clip c){ int k=tracciaDi(c); if(k<0||k>=NV) return 0; List<Clip> l=tracce[k].clip; int i=l.indexOf(c); return i<=0?0:Math.min(3_000_000,Math.min(c.durata(),l.get(i-1).durata())/2-1); }
+    /** Vuoto prima della clip, sulle righe dove può esserci. */
+    public long vuotoPrima(Clip c){ int k=tracciaDi(c); if(k<1) return 0; List<Clip> l=tracce[k].clip; int i=l.indexOf(c); return i<=0?0:Math.max(0,c.start-l.get(i-1).fine()); }
+    public void chiudiVuoto(Clip c){ c.start-=vuotoPrima(c); sistema(); }
     /** Sovrapposizione audio con la clip prima: transizione sulla traccia 1, incrocio sulle tracce audio. */
     public long incrocio(int k,int i){ if(i<=0) return 0; if(k<NV) return transEffettiva(k,i); List<Clip> l=tracce[k].clip; Clip a=l.get(i-1),b=l.get(i); return Math.max(0,Math.min(a.fine()-b.start,Math.min(a.durata(),b.durata()))); }
     public Clip video(String g){ if(!g.isEmpty()) for(int k=0;k<NV;k++) for(Clip c:tracce[k].clip) if(g.equals(c.gruppo)) return c; return null; }
@@ -100,7 +111,8 @@ public class Project {
         boolean leg=k<NV&&c.legato; List<Clip> au=leg?audioDi(c):Collections.emptyList(); if(k<NV&&!c.gruppo.isEmpty()){ b.gruppo=nuovoId(); b.legato=leg; }
         for(Clip x:au){ int kx=tracciaDi(x); if(x.start>=t-50_000){ x.gruppo=b.gruppo; x.scarto=x.start-t; } else if(x.fine()>t+50_000){ Clip y=x.duplica(); y.in=x.sorgente(t); y.start=t; y.aIn=0; x.out=y.in; x.aOut=0; y.gruppo=b.gruppo; y.scarto=0; List<Clip> lx=tracce[kx].clip; lx.add(lx.indexOf(x)+1,y); } }
         if(k>=NV&&c.legato) b.scarto=c.scarto+(t-c.start);
-        b.in=s; b.start=t; b.trans=0; b.vIn=0; b.aIn=0; c.out=s; c.vOut=0; c.aOut=0;
+        for(Clip x:tracce[k].clip) if(x.trans!=0&&c.id.equals(x.transCon)) x.transCon=b.id;
+        b.in=s; b.start=t; b.trans=0; b.transCon=""; b.vIn=0; b.aIn=0; c.out=s; c.vOut=0; c.aOut=0;
         List<Clip> l=tracce[k].clip; l.add(l.indexOf(c)+1,b); sistema(); return b;
     }
 

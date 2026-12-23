@@ -1,4 +1,7 @@
 **Novità V09**
+- Transizioni: si trascinano dall'elenco sul punto tra due clip, su V1, V2 e V3, e incrociano anche l'audio
+- La transizione si vede come rettangolo colorato: toccandola si cambiano tipo e durata, oppure si tirano i bordi
+- Chiudi spazio: accosta una clip a quella prima
 - Corretto il video nero sui telefoni in cui il decodificatore del chip si blocca: l'app passa subito a quello di Android e se lo ricorda
 - Dall'occhio in alto si può scegliere la decodifica: automatica, chip o sicura
 

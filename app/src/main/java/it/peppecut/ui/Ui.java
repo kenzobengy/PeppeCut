@@ -12,7 +12,7 @@ import java.util.*;
 
 /** Mattoncini comuni dell'interfaccia. */
 public class Ui {
-    public static final int SFONDO=0xFF14171A,PIANO=0xFF1F2328,PIANO2=0xFF2B3036,TESTO=0xFFF2EDE4,TENUE=0xFF9BA3AB,ACC=0xFFE9A13B,VIDEO=0xFF3E5C76,AUDIO=0xFF3F6B57,TIT=0xFF6A5480,ROSSO=0xFFE0685C;
+    public static final int SFONDO=0xFF14171A,PIANO=0xFF1F2328,PIANO2=0xFF2B3036,TESTO=0xFFF2EDE4,TENUE=0xFF9BA3AB,ACC=0xFFE9A13B,VIDEO=0xFF3E5C76,AUDIO=0xFF3F6B57,TIT=0xFF6A5480,ROSSO=0xFFE0685C,TRANS=0xFFC24D86;
     public static int dp(Context c,float v){ return Math.round(v*c.getResources().getDisplayMetrics().density); }
     public static GradientDrawable sf(Context c,int col,float r){ GradientDrawable g=new GradientDrawable(); g.setColor(col); g.setCornerRadius(dp(c,r)); return g; }
     public static Drawable tocco(Context c,int col,float r){ return new RippleDrawable(ColorStateList.valueOf(0x33FFFFFF),sf(c,col,r),sf(c,-1,r)); }

@@ -15,7 +15,7 @@ public class Clip {
     public float velocita=1, volume=1; public boolean muto;
     public int rot; public float angolo, scala=1, x, y, opacita=1; public boolean riempi;
     public long vIn,vOut,aIn,aOut;
-    public int trans; public long transDur;
+    public int trans; public long transDur; /** Su V2 e V3: la clip con cui è raccordata. Se non è più quella prima, la transizione cade. */ public String transCon="";
     public Look look=new Look();
     /** Parte tolta dai bordi, in frazioni dell'immagine sorgente non ruotata. */
     public float cl,ct,cr,cb;
@@ -36,6 +36,7 @@ public class Clip {
              .put("w",w).put("h",h).put("rs",rotSorgente).put("fps",(double)fps).put("ha",haAudio).put("vel",(double)velocita).put("vol",(double)volume).put("muto",muto)
              .put("rot",rot).put("ang",(double)angolo).put("sc",(double)scala).put("x",(double)x).put("y",(double)y).put("op",(double)opacita).put("rie",riempi)
              .put("vi",vIn).put("vo",vOut).put("ai",aIn).put("ao",aOut).put("tr",trans).put("td",transDur).put("look",look.toJson()).put("stab",stab).put("sf",(double)stabForza);
+            if(!transCon.isEmpty()) o.put("tc",transCon);
             if(ritagliata()) o.put("cl",(double)cl).put("ct",(double)ct).put("cr",(double)cr).put("cb",(double)cb);
             if(!gruppo.isEmpty()) o.put("gr",gruppo).put("leg",legato).put("sca",scarto);
             if(!nChiave.isEmpty()) o.put("nk",nChiave).put("n0",nIn0).put("n1",nIn1).put("n2",nOut0).put("n3",nOut1);
@@ -49,7 +50,7 @@ public class Clip {
         c.fps=(float)o.optDouble("fps",30); c.haAudio=o.optBoolean("ha"); c.velocita=(float)o.optDouble("vel",1); c.volume=(float)o.optDouble("vol",1); c.muto=o.optBoolean("muto");
         c.rot=o.optInt("rot"); c.angolo=(float)o.optDouble("ang",0); c.scala=(float)o.optDouble("sc",1); c.x=(float)o.optDouble("x",0); c.y=(float)o.optDouble("y",0);
         c.opacita=(float)o.optDouble("op",1); c.riempi=o.optBoolean("rie"); c.vIn=o.optLong("vi"); c.vOut=o.optLong("vo"); c.aIn=o.optLong("ai"); c.aOut=o.optLong("ao");
-        c.trans=o.optInt("tr"); c.transDur=o.optLong("td"); c.look=Look.from(o.optJSONObject("look")); c.stab=o.optBoolean("stab"); c.stabForza=(float)o.optDouble("sf",50);
+        c.trans=o.optInt("tr"); c.transDur=o.optLong("td"); c.transCon=o.optString("tc",""); c.look=Look.from(o.optJSONObject("look")); c.stab=o.optBoolean("stab"); c.stabForza=(float)o.optDouble("sf",50);
         c.cl=(float)o.optDouble("cl",0); c.ct=(float)o.optDouble("ct",0); c.cr=(float)o.optDouble("cr",0); c.cb=(float)o.optDouble("cb",0); c.gruppo=o.optString("gr",""); c.legato=o.optBoolean("leg"); c.scarto=o.optLong("sca");
         c.nChiave=o.optString("nk",""); c.nIn0=o.optLong("n0"); c.nIn1=o.optLong("n1"); c.nOut0=o.optLong("n2"); c.nOut1=o.optLong("n3");
         return c;

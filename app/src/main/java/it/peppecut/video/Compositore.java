@@ -91,6 +91,9 @@ public class Compositore {
     public static float[] riquadro(Clip c,int W,int H){ return riquadro(c,W,H,c.riempi); }
     static float[] riquadro(Clip c,int W,int H,boolean riempi){ boolean g=((c.rotSorgente+c.rot)%180)!=0; float cw=c.w*(1-c.cl-c.cr),ch=c.h*(1-c.ct-c.cb),w=Math.max(1,g?ch:cw),h=Math.max(1,g?cw:ch); float s=riempi?Math.max(W/w,H/h):Math.min(W/w,H/h); return new float[]{w*s,h*s}; }
 
+    /** Vero se la clip n, a transizione finita, copre tutto il riquadro di c. */
+    private static boolean nasconde(Clip n,Clip c,int W,int H){ if(n.opacita<.99f||n.angolo!=0||c.angolo!=0) return false; float[] a=riquadro(n,W,H),b=riquadro(c,W,H); return dentro((.5f+c.x)*W,b[0]*c.scala/2,(.5f+n.x)*W,a[0]*n.scala/2,W)&&dentro((.5f+c.y)*H,b[1]*c.scala/2,(.5f+n.y)*H,a[1]*n.scala/2,H); }
+    private static boolean dentro(float c,float m,float n,float r,int L){ return Math.max(0,c-m)>=n-r-2&&Math.min(L,c+m)<=n+r+2; }
     private float[] posa(float w,float h,float cx,float cy,float gradi,int W,int H){ double a=Math.toRadians(-gradi); float c=(float)Math.cos(a),s=(float)Math.sin(a); float[] m=new float[16]; m[0]=c*w/W; m[1]=s*w/H; m[4]=-s*h/W; m[5]=c*h/H; m[10]=1; m[12]=2*cx/W; m[13]=-2*cy/H; m[15]=1; return m; }
     private void fondi(int target,int W,int H){ GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER,target); GLES30.glViewport(0,0,W,H); GLES30.glEnable(GLES30.GL_BLEND); GLES30.glBlendFunc(GLES30.GL_ONE,GLES30.GL_ONE_MINUS_SRC_ALPHA); }
 
@@ -105,6 +108,7 @@ public class Compositore {
                 long td=p.transEffettiva(k,i),tn=i+1<l.size()?p.transEffettiva(k,i+1):0;
                 if(td>0&&t<c.start+td){ float q=(t-c.start)/(float)td; float e=q*q*(3-2*q); switch(c.trans){ case Clip.T_DISSOLVENZA: al*=q; break; case Clip.T_NERO: if(q<.5f) al=0; else lum=q*2-1; break; case Clip.T_SCORRI: dx=1-e; break; case Clip.T_TENDINA: rit=e; break; case Clip.T_ZOOM: al*=q; zm=.7f+.3f*e; break; } }
                 if(tn>0&&t>=c.fine()-tn){ Clip n=l.get(i+1); float q=(t-n.start)/(float)tn; float e=q*q*(3-2*q); switch(n.trans){ case Clip.T_NERO: if(q<.5f) lum=1-q*2; else al=0; break; case Clip.T_SCORRI: dx=-e; break; case Clip.T_ZOOM: zm=1+.5f*e; break; } }
+                if(tn>0&&t>=c.fine()-tn){ Clip n=l.get(i+1); if((n.trans==Clip.T_DISSOLVENZA||n.trans==Clip.T_ZOOM)&&!(k==0&&p.sfondo==1)&&!nasconde(n,c,W,H)){ float q=(t-n.start)/(float)tn; if(q>.5f) al*=2-2*q; } } // se la clip nuova non copre la vecchia, la vecchia sfuma invece di sparire di colpo
                 float f=1; if(c.vIn>0) f=Math.min(f,(t-c.start)/(float)c.vIn); if(c.vOut>0) f=Math.min(f,(c.fine()-t)/(float)c.vOut); f=Math.max(0,Math.min(1,f)); if(k==0) lum*=f; else al*=f;
                 if(al<=0) continue; strati.add(new Object[]{c,al,lum,dx,zm,rit}); } }
         // prima tutti i passaggi intermedi, poi la composizione finale: così il quadro di uscita non si interrompe
@@ -117,7 +121,7 @@ public class Compositore {
         for(int i=0;i<strati.size();i++){ Tex x=pronti.get(i); if(x==null) continue; Object[] s=strati.get(i); Clip c=(Clip)s[0]; float zm=(Float)s[4],dx=(Float)s[3],rit=(Float)s[5]; float[] r=riquadro(c,W,H); boolean g=((c.rotSorgente+c.rot)%180)!=0; float w=(g?r[1]:r[0])*c.scala*zm,h=(g?r[0]:r[1])*c.scala*zm;
             if(sfondi[i]!=null){ float[] z=riquadro(c,W,H,true); usa(F_LOOK); mat(posa((g?z[1]:z[0])*1.06f,(g?z[0]:z[1])*1.06f,dx*W,0,c.rotSorgente+c.rot,W,H)); GLES30.glUniform4f(l("uQ"),c.cl,c.cb,1-c.cl-c.cr,1-c.ct-c.cb); lookSfondo(c,!c.look.neutro()&&!c.id.equals(senzaLook),sfondi[i]); GLES30.glUniform1f(l("uA"),(Float)s[1]); GLES30.glUniform1f(l("uB"),(Float)s[2]*.72f); if(rit<1){ GLES30.glEnable(GLES30.GL_SCISSOR_TEST); GLES30.glScissor(0,0,Math.round(W*rit),H); } quad(); GLES30.glDisable(GLES30.GL_SCISSOR_TEST); }
             Look k=c.look; boolean gr=!k.neutro()&&!c.id.equals(senzaLook); usa(F_LOOK); mat(posa(w,h,(c.x+dx)*W,c.y*H,c.rotSorgente+c.rot+c.angolo,W,H)); GLES30.glUniform4f(l("uQ"),c.cl,c.cb,1-c.cl-c.cr,1-c.ct-c.cb); look(c,gr,x); GLES30.glUniform1f(l("uA"),(Float)s[1]); GLES30.glUniform1f(l("uB"),(Float)s[2]);
-            if(rit<1){ GLES30.glEnable(GLES30.GL_SCISSOR_TEST); GLES30.glScissor(0,0,Math.round(W*rit),H); } quad(); GLES30.glDisable(GLES30.GL_SCISSOR_TEST); }
+            if(rit<1){ GLES30.glEnable(GLES30.GL_SCISSOR_TEST); boolean pr=i<nPrimi; float sx=pr?0:(.5f+c.x)*W-r[0]*c.scala/2,sw=pr?W:r[0]*c.scala; GLES30.glScissor(Math.round(sx),0,Math.max(0,Math.round(sw*rit)),H); } quad(); GLES30.glDisable(GLES30.GL_SCISSOR_TEST); }
         for(Titolo q:p.titoli){ if(t<q.start||t>=q.fine()) continue; float a=q.opacita; if(q.fade>0) a*=Math.max(0,Math.min(1,Math.min((t-q.start)/(float)q.fade,(q.fine()-t)/(float)q.fade)));
             String key="t:"+q.testo+q.dim+q.colore+q.sfondo+q.stile+W+"x"+H; Tex x=img.get(key); if(x==null){ Bitmap b=bitmapTitolo(q,W,H); x=daBitmap(b); b.recycle(); img.put(key,x); } x.uso=giro;
             usa(F_2D); mat(posa(x.w,x.h,q.x*W,q.y*H,0,W,H)); lega(0,x.tex,"t"); GLES30.glUniform1f(l("uA"),a); quad(); }
