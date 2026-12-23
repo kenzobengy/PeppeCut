@@ -11,7 +11,8 @@ public class Mixer {
     private float[] tl=new float[0],tr=tl,cl=tl,cr=tl;
     /** Presa per lo spettro in tempo reale: traccia ascoltata, prima e dopo la catena. */
     public volatile int presa=-1; public final Anello pre=new Anello(),post=new Anello();
-    public volatile int solo=-1;
+    /** Tracce in ascolto singolo, un bit per traccia; 0 = tutte. */ public volatile int solo=0;
+    /** Picchi per il mixer: una voce per traccia più il generale. Chi legge azzera. */ public final float[] livelli=new float[Project.NT+1];
 
     public static class Anello { final float[] b=new float[8192]; volatile int p; void add(float[] l,float[] r,int n){ int q=p; for(int i=0;i<n;i++){ b[q&8191]=(l[i]+r[i])*.5f; q++; } p=q; }
         public void leggi(float[] o){ int q=p-o.length; for(int i=0;i<o.length;i++) o[i]=b[(q+i)&8191]; } }
@@ -42,7 +43,7 @@ public class Mixer {
             int o=(int)Math.max(0,a-pos),e=(int)Math.min(n,b-pos); if(e<=o) continue; long rel=pos+o-a,base=c.in*FS/1_000_000; int q=e-o;
             if(Math.abs(c.velocita-1)<1e-3) m.read(base+rel,cl,cr,0,q);
             else { Stretch s=rt[k].st.get(c.id); if(s==null) rt[k].st.put(c.id,s=new Stretch()); s.read(m,base,c.velocita,rel,cl,cr,0,q); }
-            long len=b-a; long fi=Math.max(c.aIn,p.transEffettiva(k,i))*FS/1_000_000,fo=Math.max(c.aOut,i+1<cs.size()?p.transEffettiva(k,i+1):0)*FS/1_000_000;
+            long len=b-a; long fi=Math.max(c.aIn,p.incrocio(k,i))*FS/1_000_000,fo=Math.max(c.aOut,i+1<cs.size()?p.incrocio(k,i+1):0)*FS/1_000_000;
             for(int j=0;j<q;j++){ long t=rel+j; float g=c.volume; if(t<fi) g*=curva(t/(float)fi); if(len-t<fo) g*=curva((len-t)/(float)fo); 
                 if(t<96) g*=t/96f; if(len-t<96) g*=(len-t)/96f; // evita i "clic" sui tagli
                 l[o+j]+=cl[j]*g; r[o+j]+=cr[j]*g; }
@@ -62,9 +63,11 @@ public class Mixer {
     public void render(long pos,float[] l,float[] r,int n){
         Arrays.fill(l,0,n,0); Arrays.fill(r,0,n,0); if(p==null) return; if(tl.length<n){ tl=new float[n]; tr=new float[n]; }
         int s=solo;
-        for(int k=0;k<Project.NT;k++){ Traccia t=p.tracce[k]; if(t.clip.isEmpty()||(s>=0?s!=k:t.muta)) continue; traccia(k,pos,tl,tr,n); float g=t.volume; for(int i=0;i<n;i++){ l[i]+=tl[i]*g; r[i]+=tr[i]*g; } }
+        for(int k=0;k<Project.NT;k++){ Traccia t=p.tracce[k]; if(t.clip.isEmpty()||(s!=0?(s>>k&1)==0:t.muta)) continue; traccia(k,pos,tl,tr,n); float g=t.volume,m=0; for(int i=0;i<n;i++){ float x=tl[i]*g,y=tr[i]*g; l[i]+=x; r[i]+=y; m=Math.max(m,Math.max(Math.abs(x),Math.abs(y))); } livelli[k]=Math.max(livelli[k],m); }
+        float vm=p.volume,mm=0;
         long d=p.durata()*FS/1_000_000,fi=p.aIn*FS/1_000_000,fo=p.aOut*FS/1_000_000;
-        for(int i=0;i<n;i++){ long t=pos+i; float g=t>=d?0:1; if(t<fi) g*=t/(float)fi; if(d-t<fo&&t<d) g*=(d-t)/(float)fo; l[i]=lim(l[i]*g); r[i]=lim(r[i]*g); }
+        for(int i=0;i<n;i++){ long t=pos+i; float g=t>=d?0:1; if(t<fi) g*=t/(float)fi; if(d-t<fo&&t<d) g*=(d-t)/(float)fo; l[i]*=g*vm; r[i]*=g*vm; mm=Math.max(mm,Math.max(Math.abs(l[i]),Math.abs(r[i]))); l[i]=lim(l[i]); r[i]=lim(r[i]); }
+        livelli[Project.NT]=Math.max(livelli[Project.NT],mm);
     }
     /** Protezione morbida: lineare fino a -1.9 dB, poi arrotonda senza superare 0 dB. */
     static float lim(float x){ float a=Math.abs(x); if(a<=.8f) return x; float y=.8f+.19f*(float)Math.tanh((a-.8f)/.19f); return x<0?-y:y; }

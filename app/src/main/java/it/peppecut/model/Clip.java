@@ -17,6 +17,12 @@ public class Clip {
     public long vIn,vOut,aIn,aOut;
     public int trans; public long transDur;
     public Look look=new Look();
+    /** Parte tolta dai bordi, in frazioni dell'immagine sorgente non ruotata. */
+    public float cl,ct,cr,cb;
+    /** Audio sganciato: video e pezzi audio hanno lo stesso gruppo. Con il lucchetto chiuso si muovono insieme. */
+    public String gruppo=""; public boolean legato; public long scarto;
+    /** Dissolvenza dal nero già dentro il video (tempi sorgente misurati), per la filigrana automatica. */
+    public String nChiave=""; public long nIn0,nIn1,nOut0,nOut1;
     public boolean stab; public float stabForza=50;
 
     public long durata(){ return Math.max(1,(long)((out-in)/(double)velocita)); }
@@ -30,6 +36,9 @@ public class Clip {
              .put("w",w).put("h",h).put("rs",rotSorgente).put("fps",(double)fps).put("ha",haAudio).put("vel",(double)velocita).put("vol",(double)volume).put("muto",muto)
              .put("rot",rot).put("ang",(double)angolo).put("sc",(double)scala).put("x",(double)x).put("y",(double)y).put("op",(double)opacita).put("rie",riempi)
              .put("vi",vIn).put("vo",vOut).put("ai",aIn).put("ao",aOut).put("tr",trans).put("td",transDur).put("look",look.toJson()).put("stab",stab).put("sf",(double)stabForza);
+            if(ritagliata()) o.put("cl",(double)cl).put("ct",(double)ct).put("cr",(double)cr).put("cb",(double)cb);
+            if(!gruppo.isEmpty()) o.put("gr",gruppo).put("leg",legato).put("sca",scarto);
+            if(!nChiave.isEmpty()) o.put("nk",nChiave).put("n0",nIn0).put("n1",nIn1).put("n2",nOut0).put("n3",nOut1);
             return o;
         }catch(JSONException e){ throw new RuntimeException(e); }
     }
@@ -41,8 +50,15 @@ public class Clip {
         c.rot=o.optInt("rot"); c.angolo=(float)o.optDouble("ang",0); c.scala=(float)o.optDouble("sc",1); c.x=(float)o.optDouble("x",0); c.y=(float)o.optDouble("y",0);
         c.opacita=(float)o.optDouble("op",1); c.riempi=o.optBoolean("rie"); c.vIn=o.optLong("vi"); c.vOut=o.optLong("vo"); c.aIn=o.optLong("ai"); c.aOut=o.optLong("ao");
         c.trans=o.optInt("tr"); c.transDur=o.optLong("td"); c.look=Look.from(o.optJSONObject("look")); c.stab=o.optBoolean("stab"); c.stabForza=(float)o.optDouble("sf",50);
+        c.cl=(float)o.optDouble("cl",0); c.ct=(float)o.optDouble("ct",0); c.cr=(float)o.optDouble("cr",0); c.cb=(float)o.optDouble("cb",0); c.gruppo=o.optString("gr",""); c.legato=o.optBoolean("leg"); c.scarto=o.optLong("sca");
+        c.nChiave=o.optString("nk",""); c.nIn0=o.optLong("n0"); c.nIn1=o.optLong("n1"); c.nOut0=o.optLong("n2"); c.nOut1=o.optLong("n3");
         return c;
     }
+    public boolean ritagliata(){ return cl>0||ct>0||cr>0||cb>0; }
+    /** Ritaglio come si vede sullo schermo {sinistra, alto, destra, basso} in 0..1, tenendo conto della rotazione. */
+    public float[] ritaglioVisto(){ switch(((rotSorgente+rot)%360+360)%360){ case 90: return new float[]{cb,cl,1-ct,1-cr}; case 180: return new float[]{cr,cb,1-cl,1-ct}; case 270: return new float[]{ct,cr,1-cb,1-cl}; default: return new float[]{cl,ct,1-cr,1-cb}; } }
+    public void setRitaglioVisto(float l,float t,float r,float b){ switch(((rotSorgente+rot)%360+360)%360){ case 90: cb=l; cl=t; ct=1-r; cr=1-b; break; case 180: cr=l; cb=t; cl=1-r; ct=1-b; break; case 270: ct=l; cr=t; cb=1-r; cl=1-b; break; default: cl=l; ct=t; cr=1-r; cb=1-b; } }
+    public String chiaveNero(){ return uri+"|"+in+"|"+out; }
     public Clip copia(){ return from(toJson()); }
     public Clip duplica(){ Clip c=copia(); c.id=Project.nuovoId(); return c; }
 }

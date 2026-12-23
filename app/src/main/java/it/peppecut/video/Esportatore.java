@@ -31,7 +31,7 @@ public class Esportatore {
         try{
             ev.configure(f,null,null,MediaCodec.CONFIGURE_FLAG_ENCODE); sup=ev.createInputSurface(); ev.start(); mux=new MediaMuxer(out.getPath(),u.webm()?MediaMuxer.OutputFormat.MUXER_OUTPUT_WEBM:MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4);
             egl=new Egl(); egl.superficie(sup); comp=new Compositore(ctx); final MediaCodec e2=ev; d=new Thread(()->scarica(e2),"scarica-video"); d.start(); a=new Thread(()->audio(dur),"audio-uscita"); a.start();
-            for(int i=0;i<n&&!stop.get()&&err.get()==null;i++){ long t=Math.min(dur-1,(long)(i*1e6/u.fps)); tVideo=t; comp.disegna(p,t,0,u.w,u.h,null); if(comp.errore!=null) throw new Exception(comp.errore); egl.tempo((long)(i*1e9/u.fps)); if(!egl.scambia()) throw new Exception("Il codificatore si è interrotto"); prog.accept((int)(i*100L/n)); }
+            for(int i=0;i<n&&!stop.get()&&err.get()==null;i++){ long t=Math.min(dur-1,(long)(i*1e6/u.fps)); tVideo=t; if(i==0&&p.copertina()>=0) comp.disegnaCopertina(p,0,u.w,u.h); else comp.disegna(p,t,0,u.w,u.h,null); if(comp.errore!=null) throw new Exception(comp.errore); egl.tempo((long)(i*1e9/u.fps)); if(!egl.scambia()) throw new Exception("Il codificatore si è interrotto"); prog.accept((int)(i*100L/n)); }
             tVideo=Long.MAX_VALUE/2; if(!stop.get()&&err.get()==null){ ev.signalEndOfInputStream(); d.join(60_000); a.join(60_000); if(d.isAlive()||a.isAlive()) throw new Exception("La codifica non si è conclusa"); }
             if(err.get()!=null) throw new Exception(err.get().getMessage()==null?err.get().toString():err.get().getMessage(),err.get()); fine=!stop.get();
         } catch(Exception e){ guaio(e); throw e; }

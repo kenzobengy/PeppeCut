@@ -35,6 +35,14 @@ public class Media {
             MediaMetadataRetriever r=new MediaMetadataRetriever(); try{ r.setDataSource(ctx,Uri.parse(c.uri)); boolean g=c.rotSorgente%180!=0; int w=g?c.h:c.w,h=g?c.w:c.h; float k=lato/(float)Math.max(w,h); return r.getScaledFrameAtTime(us,MediaMetadataRetriever.OPTION_CLOSEST_SYNC,Math.max(2,Math.round(w*k)),Math.max(2,Math.round(h*k))); } finally { r.release(); }
         }catch(Exception e){ return null; }
     }
+    /** Cerca una dissolvenza dal nero (e verso il nero) già presente nel video e la salva nella clip. */
+    public static void misuraNero(Context ctx,Clip c){
+        c.nChiave=c.chiaveNero(); c.nIn0=c.nIn1=c.nOut0=c.nOut1=0; if(c.tipo!=Clip.VIDEO) return; MediaMetadataRetriever r=new MediaMetadataRetriever();
+        try{ r.setDataSource(ctx,Uri.parse(c.uri)); long d=Math.min(3_000_000,(c.out-c.in)/2); final int N=13; float[] a=new float[N],z=new float[N]; for(int i=0;i<N;i++) a[i]=luce(r,c.in+d*i/(N-1)); long[] e=salita(a,d); if(e!=null){ c.nIn0=c.in+e[0]; c.nIn1=c.in+e[1]; } for(int i=0;i<N;i++) z[i]=luce(r,c.out-60_000-d*i/(N-1)); e=salita(z,d); if(e!=null){ c.nOut1=c.out-60_000-e[0]; c.nOut0=c.out-60_000-e[1]; }
+        }catch(Exception ignored){} finally { try{ r.release(); }catch(Exception ignored){} } }
+    private static float luce(MediaMetadataRetriever r,long us){ Bitmap b=r.getScaledFrameAtTime(Math.max(0,us),MediaMetadataRetriever.OPTION_CLOSEST,32,32); if(b==null) return -1; int[] p=new int[b.getWidth()*b.getHeight()]; b.copy(Bitmap.Config.ARGB_8888,false).getPixels(p,0,b.getWidth(),0,0,b.getWidth(),b.getHeight()); long s=0; for(int x:p) s+=(x>>16&255)*3+(x>>8&255)*6+(x&255); return s/10f/p.length; }
+    /** Da nero a pieno: ritorna inizio e fine della salita, o null se il video non parte dal nero. */
+    static long[] salita(float[] l,long d){ float mx=0; for(float x:l) mx=Math.max(mx,x); if(l[0]<0||l[0]>7||mx<18) return null; int i=0; while(i<l.length-1&&l[i+1]<Math.max(4,l[0]+2)) i++; int j=i+1; while(j<l.length-1&&l[j]<mx*.85f) j++; return new long[]{d*i/(l.length-1),d*j/(l.length-1)}; }
     /** Campioni di colore da 5 punti della clip, per la correzione automatica. */
     public static int[] campioni(Context ctx,Clip c){
         int n=c.tipo==Clip.IMMAGINE?1:5; java.io.ByteArrayOutputStream z=null; int[] tot=new int[0];

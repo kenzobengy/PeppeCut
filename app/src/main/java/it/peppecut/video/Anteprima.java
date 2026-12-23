@@ -15,6 +15,8 @@ public class Anteprima implements SurfaceHolder.Callback {
     public volatile String senzaLook; private boolean inCoda; private long lento; public volatile float qualita=1; public volatile boolean auto=true; private volatile float qa=1; private SurfaceHolder holder; private int vw,vh; private String ultimoErr="";
 
     public Anteprima(Context c,Ascolto a){ ctx=c; asc=a; mixer=new Mixer(AudioStore.get(c)); ht.start(); gl=new Handler(ht.getLooper()); gl.post(()->{ try{ egl=new Egl(); comp=new Compositore(ctx); comp.anteprima=true; }catch(RuntimeException e){ err(e.getMessage()); } }); }
+    /** Fotogrammi del montaggio agli istanti dati, disegnati sul thread grafico. */
+    public void catture(long[] ts,int W,int H,java.util.function.Consumer<android.graphics.Bitmap[]> r){ Project q=p; gl.post(()->{ android.graphics.Bitmap[] b=new android.graphics.Bitmap[ts.length]; try{ Project z=q.copia(); z.vIn=z.vOut=0; for(int i=0;i<ts.length;i++) b[i]=comp.cattura(z,ts[i],W,H,null); }catch(RuntimeException e){ err(e.getMessage()); } ui.post(()->r.accept(b)); aggiorna(); }); }
     private void err(String s){ if(s!=null&&!s.equals(ultimoErr)){ ultimoErr=s; ui.post(()->asc.errore(s)); } }
     public void setProject(Project q){ Project c=q.copia(); p=c; synchronized(mixer){ mixer.setProject(c); } aggiorna(); }
     public long posizione(){ return pos; } public boolean suona(){ return suona; }

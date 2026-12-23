@@ -12,7 +12,7 @@ import java.util.*;
 
 /** Disegna il montaggio a un certo istante. Lo stesso codice serve anteprima ed esportazione. */
 public class Compositore {
-    static final String VS="#version 300 es\nin vec2 p; uniform mat4 m; out vec2 u; void main(){ u=p; gl_Position=m*vec4(p*2.-1.,0.,1.); }";
+    static final String VS="#version 300 es\nin vec2 p; uniform mat4 m; uniform vec4 uQ; out vec2 u; void main(){ u=uQ.xy+p*uQ.zw; gl_Position=m*vec4(p*2.-1.,0.,1.); }";
     static final String STAB="uniform vec4 uS; uniform float uZ,uR; vec2 st(vec2 u){ if(uZ==1.&&uS.x==0.&&uS.y==0.&&uS.z==0.) return u; vec2 q=vec2(u.x-.5,(.5-u.y)*uR)/uZ-uS.xy; float c=cos(uS.z),s=sin(uS.z); q=vec2(c*q.x+s*q.y,-s*q.x+c*q.y); return vec2(q.x+.5,.5-q.y/uR); }";
     static final String F_OES="#version 300 es\n#extension GL_OES_EGL_image_external_essl3 : require\nprecision highp float; in vec2 u; out vec4 o; uniform samplerExternalOES t; uniform mat4 tm; "+STAB+" void main(){ o=vec4(texture(t,(tm*vec4(st(u),0.,1.)).xy).rgb,1.); }";
     static final String F_2D="#version 300 es\nprecision highp float; in vec2 u; out vec4 o; uniform sampler2D t; uniform float uA; void main(){ o=texture(t,vec2(u.x,1.-u.y))*uA; }";
@@ -53,7 +53,7 @@ public class Compositore {
 
     // ---- attrezzi OpenGL ----
     private int comp(int t,String s){ int x=GLES30.glCreateShader(t); GLES30.glShaderSource(x,s); GLES30.glCompileShader(x); int[] k=new int[1]; GLES30.glGetShaderiv(x,GLES30.GL_COMPILE_STATUS,k,0); if(k[0]==0) throw new RuntimeException("Shader: "+GLES30.glGetShaderInfoLog(x)); return x; }
-    private void usa(String f){ Integer p=prog.get(f); if(p==null){ int q=GLES30.glCreateProgram(); GLES30.glAttachShader(q,comp(GLES30.GL_VERTEX_SHADER,VS)); GLES30.glAttachShader(q,comp(GLES30.GL_FRAGMENT_SHADER,f)); GLES30.glBindAttribLocation(q,0,"p"); GLES30.glLinkProgram(q); int[] k=new int[1]; GLES30.glGetProgramiv(q,GLES30.GL_LINK_STATUS,k,0); if(k[0]==0) throw new RuntimeException("Program: "+GLES30.glGetProgramInfoLog(q)); prog.put(f,p=q); } cur=p; GLES30.glUseProgram(p); mat(ID); }
+    private void usa(String f){ Integer p=prog.get(f); if(p==null){ int q=GLES30.glCreateProgram(); GLES30.glAttachShader(q,comp(GLES30.GL_VERTEX_SHADER,VS)); GLES30.glAttachShader(q,comp(GLES30.GL_FRAGMENT_SHADER,f)); GLES30.glBindAttribLocation(q,0,"p"); GLES30.glLinkProgram(q); int[] k=new int[1]; GLES30.glGetProgramiv(q,GLES30.GL_LINK_STATUS,k,0); if(k[0]==0) throw new RuntimeException("Program: "+GLES30.glGetProgramInfoLog(q)); prog.put(f,p=q); } cur=p; GLES30.glUseProgram(p); mat(ID); GLES30.glUniform4f(l("uQ"),0,0,1,1); }
     private int l(String n){ long k=((long)cur<<32)|(n.hashCode()&0xffffffffL); Integer v=loc.get(k); if(v==null) loc.put(k,v=GLES30.glGetUniformLocation(cur,n)); return v; }
     private static final float[] ID={1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1};
     private void mat(float[] m){ GLES30.glUniformMatrix4fv(l("m"),1,false,m,0); }
@@ -87,7 +87,7 @@ public class Compositore {
     public void ricaricaMoto(){ moto.clear(); }
 
     /** Dimensioni del riquadro della clip nel quadro W×H prima di scala e posizione. */
-    public static float[] riquadro(Clip c,int W,int H){ boolean g=((c.rotSorgente+c.rot)%180)!=0; float w=Math.max(1,g?c.h:c.w),h=Math.max(1,g?c.w:c.h); float s=c.riempi?Math.max(W/w,H/h):Math.min(W/w,H/h); return new float[]{w*s,h*s}; }
+    public static float[] riquadro(Clip c,int W,int H){ boolean g=((c.rotSorgente+c.rot)%180)!=0; float cw=c.w*(1-c.cl-c.cr),ch=c.h*(1-c.ct-c.cb),w=Math.max(1,g?ch:cw),h=Math.max(1,g?cw:ch); float s=c.riempi?Math.max(W/w,H/h):Math.min(W/w,H/h); return new float[]{w*s,h*s}; }
 
     private float[] posa(float w,float h,float cx,float cy,float gradi,int W,int H){ double a=Math.toRadians(-gradi); float c=(float)Math.cos(a),s=(float)Math.sin(a); float[] m=new float[16]; m[0]=c*w/W; m[1]=s*w/H; m[4]=-s*h/W; m[5]=c*h/H; m[10]=1; m[12]=2*cx/W; m[13]=-2*cy/H; m[15]=1; return m; }
     private void fondi(int target,int W,int H){ GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER,target); GLES30.glViewport(0,0,W,H); GLES30.glEnable(GLES30.GL_BLEND); GLES30.glBlendFunc(GLES30.GL_ONE,GLES30.GL_ONE_MINUS_SRC_ALPHA); }
@@ -110,21 +110,27 @@ public class Compositore {
         List<Tex> pronti=new ArrayList<>(); int n=0; for(Object[] s:strati){ Clip c=(Clip)s[0]; Tex x=null; try{ x=sorgente(c,t,W,H,c.id.equals(senzaLook),n++); }catch(RuntimeException e){ errore=e.getMessage(); } pronti.add(x); }
         fondi(target,W,H); GLES30.glDisable(GLES30.GL_SCISSOR_TEST); GLES30.glClearColor(0,0,0,1); GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT);
         for(int i=0;i<strati.size();i++){ Tex x=pronti.get(i); if(x==null) continue; Object[] s=strati.get(i); Clip c=(Clip)s[0]; float zm=(Float)s[4],dx=(Float)s[3],rit=(Float)s[5]; float[] r=riquadro(c,W,H); boolean g=((c.rotSorgente+c.rot)%180)!=0; float w=(g?r[1]:r[0])*c.scala*zm,h=(g?r[0]:r[1])*c.scala*zm;
-            Look k=c.look; boolean gr=!k.neutro()&&!c.id.equals(senzaLook); usa(F_LOOK); mat(posa(w,h,(c.x+dx)*W,c.y*H,c.rotSorgente+c.rot+c.angolo,W,H)); look(c,gr,x); GLES30.glUniform1f(l("uA"),(Float)s[1]); GLES30.glUniform1f(l("uB"),(Float)s[2]);
+            Look k=c.look; boolean gr=!k.neutro()&&!c.id.equals(senzaLook); usa(F_LOOK); mat(posa(w,h,(c.x+dx)*W,c.y*H,c.rotSorgente+c.rot+c.angolo,W,H)); GLES30.glUniform4f(l("uQ"),c.cl,c.cb,1-c.cl-c.cr,1-c.ct-c.cb); look(c,gr,x); GLES30.glUniform1f(l("uA"),(Float)s[1]); GLES30.glUniform1f(l("uB"),(Float)s[2]);
             if(rit<1){ GLES30.glEnable(GLES30.GL_SCISSOR_TEST); GLES30.glScissor(0,0,Math.round(W*rit),H); } quad(); GLES30.glDisable(GLES30.GL_SCISSOR_TEST); }
         for(Titolo q:p.titoli){ if(t<q.start||t>=q.fine()) continue; float a=q.opacita; if(q.fade>0) a*=Math.max(0,Math.min(1,Math.min((t-q.start)/(float)q.fade,(q.fine()-t)/(float)q.fade)));
             String key="t:"+q.testo+q.dim+q.colore+q.sfondo+q.stile+W+"x"+H; Tex x=img.get(key); if(x==null){ Bitmap b=bitmapTitolo(q,W,H); x=daBitmap(b); b.recycle(); img.put(key,x); } x.uso=giro;
             usa(F_2D); mat(posa(x.w,x.h,q.x*W,q.y*H,0,W,H)); lega(0,x.tex,"t"); GLES30.glUniform1f(l("uA"),a); quad(); }
-        if(p.filigrana.on&&!p.filigrana.uri.isEmpty()){ Tex x=img(p.filigrana.uri); if(x!=null){ float w=W*p.filigrana.dim/100f,h=w*x.h/x.w; usa(F_2D); mat(posa(w,h,p.filigrana.x*W,p.filigrana.y*H,0,W,H)); lega(0,x.tex,"t"); GLES30.glUniform1f(l("uA"),p.filigrana.opacita); quad(); } }
-        float f=1; long d=p.durata(); if(p.vIn>0) f=Math.min(f,t/(float)p.vIn); if(p.vOut>0) f=Math.min(f,(d-t)/(float)p.vOut); if(f<1){ usa(F_COL); GLES30.glUniform4f(l("c"),0,0,0,1-Math.max(0,f)); quad(); }
+        // la dissolvenza generale sta sotto la filigrana, che ha la sua regola
+        float f=1; long d=p.durata(); if(copertina) f=1; else { if(p.vIn>0) f=Math.min(f,t/(float)p.vIn); if(p.vOut>0) f=Math.min(f,(d-t)/(float)p.vOut); } if(f<1){ usa(F_COL); GLES30.glUniform4f(l("c"),0,0,0,1-Math.max(0,f)); quad(); }
+        if(p.filigrana.on&&!p.filigrana.uri.isEmpty()){ Tex x=img(p.filigrana.uri); if(x!=null){ float w=W*p.filigrana.dim/100f,h=w*x.h/x.w; usa(F_2D); mat(posa(w,h,p.filigrana.x*W,p.filigrana.y*H,0,W,H)); lega(0,x.tex,"t"); GLES30.glUniform1f(l("uA"),p.filigrana.opacita*(copertina?1:p.alfaFiligrana(t))); quad(); } }
         pulisci(); int e=GLES30.glGetError(); if(e!=0) errore="Errore grafico "+e;
     }
     /** Anteprima a risoluzione ridotta, ingrandita sullo schermo: la superficie non cambia mai dimensione. */
     public void disegnaRidotto(Project p,long t,int W,int H,float k,String senzaLook){
+        if(t<33_000&&p.copertina()>=0){ // primo fotogramma: si vede la copertina, disegnata una volta sola per montaggio
+            String id=W+"x"+H; Tex x=fbo("copertina",W,H); if(copDi!=p||!copId.equals(id)){ disegnaCopertina(p,x.fbo,W,H); copDi=p; copId=id; } GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER,0); GLES30.glViewport(0,0,W,H); GLES30.glDisable(GLES30.GL_BLEND); usa(F_BLUR); lega(0,x.tex,"t"); GLES30.glUniform2f(l("d"),0,0); quad(); return; }
         if(k>.97f){ disegna(p,t,0,W,H,senzaLook); return; } int w=Math.max(16,Math.round(W*k)),h=Math.max(16,Math.round(H*k)); disegna(p,t,fbo("ant",w,h).fbo,w,h,senzaLook);
         GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER,0); GLES30.glViewport(0,0,W,H); GLES30.glDisable(GLES30.GL_BLEND); usa(F_BLUR); lega(0,fbo("ant",w,h).tex,"t"); GLES30.glUniform2f(l("d"),0,0); quad(); }
+    /** Vero mentre si disegna la copertina: niente dissolvenza generale. */ private boolean copertina;
+    public void disegnaCopertina(Project p,int target,int W,int H){ copertina=true; try{ disegna(p,p.copertina(),target,W,H,null); }finally{ copertina=false; } }
+    private Project copDi; private String copId="";
     private void pulisci(){
-        if(giro%60!=0) return; for(Iterator<Tex> i=fbo.values().iterator();i.hasNext();){ Tex t=i.next(); if(t.uso<giro-90){ libera(t); i.remove(); } } storia.keySet().removeIf(k->!dec.containsKey(k));
+        if(giro%60!=0) return; for(Iterator<Tex> i=fbo.values().iterator();i.hasNext();){ Tex t=i.next(); if(t.uso<giro-90&&!(copDi!=null&&t==fbo.get("copertina"+copId))){ libera(t); i.remove(); } } storia.keySet().removeIf(k->!dec.containsKey(k));
         for(Iterator<Tex> i=img.values().iterator();i.hasNext();){ Tex t=i.next(); if(t.uso<giro-600){ if(t.tex!=0) libera(t); i.remove(); } }
         curve.clear();
     }
@@ -138,7 +144,7 @@ public class Compositore {
 
     /** Porta la sorgente in una texture, con stabilizzazione, antirumore e sfocature di servizio. */
     private Tex sorgente(Clip c,long t,int W,int H,boolean originale,int n){
-        float[] r=riquadro(c,W,H); boolean g=((c.rotSorgente+c.rot)%180)!=0; float dw=(g?r[1]:r[0])*Math.max(.2f,c.scala),dh=(g?r[0]:r[1])*Math.max(.2f,c.scala); int sw=Math.max(16,c.w),sh=Math.max(16,c.h); float k=Math.min(1,Math.max(dw/sw,dh/sh)); int w=Math.max(8,Math.round(sw*k)),h=Math.max(8,Math.round(sh*k)); int mx=4096; if(Math.max(w,h)>mx){ float q=mx/(float)Math.max(w,h); w*=q; h*=q; }
+        float[] r=riquadro(c,W,H); boolean g=((c.rotSorgente+c.rot)%180)!=0; float dw=(g?r[1]:r[0])*Math.max(.2f,c.scala),dh=(g?r[0]:r[1])*Math.max(.2f,c.scala); int sw=Math.max(16,c.w),sh=Math.max(16,c.h); dw/=Math.max(.02f,1-c.cl-c.cr); dh/=Math.max(.02f,1-c.ct-c.cb); float k=Math.min(1,Math.max(dw/sw,dh/sh)); int w=Math.max(8,Math.round(sw*k)),h=Math.max(8,Math.round(sh*k)); int mx=4096; if(Math.max(w,h)>mx){ float q=mx/(float)Math.max(w,h); w*=q; h*=q; }
         Tex a=fbo("a"+n,w,h); Decoder d=null;
         if(c.tipo==Clip.IMMAGINE){ Tex i=img(c.uri); if(i==null) return null; su(a); usa(F_2D); lega(0,i.tex,"t"); GLES30.glUniform1f(l("uA"),1); quad(); }
         else { d=dec.get(c.id); if(d==null) dec.put(c.id,d=new Decoder(ctx,c.uri)); long s=Math.max(c.in,Math.min(c.out-1,c.sorgente(t))); boolean ok=d.fotogramma(s);
