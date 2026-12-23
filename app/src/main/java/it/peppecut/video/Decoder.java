@@ -44,7 +44,7 @@ public class Decoder {
         catch(Exception e){ Diario.scrivi("configurazione: "+e); c.release(); f.removeKey(MediaFormat.KEY_COLOR_TRANSFER_REQUEST); c=crea(f.getString(MediaFormat.KEY_MIME)); c.configure(f,sup,null,0); c.start(); }
         mc=c; codec=c.getName(); software=c.getCodecInfo().isSoftwareOnly(); Diario.scrivi("decoder "+codec+" "+tipo);
     }
-    private MediaCodec crea(String mime) throws java.io.IOException { if(software) for(MediaCodecInfo i:new MediaCodecList(MediaCodecList.REGULAR_CODECS).getCodecInfos()) if(!i.isEncoder()&&i.isSoftwareOnly()) for(String t:i.getSupportedTypes()) if(t.equalsIgnoreCase(mime)) return MediaCodec.createByCodecName(i.getName()); return MediaCodec.createDecoderByType(mime); }
+    private MediaCodec crea(String mime) throws java.io.IOException { if(software) for(int g=0;g<2;g++) for(MediaCodecInfo i:new MediaCodecList(MediaCodecList.REGULAR_CODECS).getCodecInfos()) if(!i.isEncoder()&&i.isSoftwareOnly()&&(g==1||i.getName().startsWith("c2.android.")||i.getName().startsWith("OMX.google."))) for(String t:i.getSupportedTypes()) if(t.equalsIgnoreCase(mime)) return MediaCodec.createByCodecName(i.getName()); return MediaCodec.createDecoderByType(mime); }
     private void guasto(String s){ errore=s; Diario.scrivi(codec+": "+s+" | pts "+pts+" pend "+pend+" fineIn "+finIn+" fineOut "+finOut+" entrati "+entrati+" usciti "+usciti+" saltati "+saltati); if(!software) Decodifica.segnaBlocco(ctx,mime); }
     private boolean aperto(){ if(apertura!=null){ try{ apertura.get(8,TimeUnit.SECONDS); }catch(Exception e){ if(errore==null) errore="Il video non si apre"; } apertura=null; } return errore==null&&mc!=null; }
     /** Vero se il codec è già partito: serve a non bloccare l'anteprima. */
