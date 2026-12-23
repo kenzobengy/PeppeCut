@@ -1,3 +1,5 @@
+**V05:** corretto l'errore "Il decodificatore non risponde" con i video che non partono esattamente da zero o che hanno pochi fotogrammi.
+
 Montaggio video per telefono e tablet Android (da Android 10).
 
 - 3 tracce video/audio e 2 tracce audio, titoli, transizioni, filigrana, velocità, dissolvenze

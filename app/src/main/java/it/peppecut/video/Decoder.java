@@ -15,9 +15,9 @@ public class Decoder {
     private static final ExecutorService APRI=Executors.newCachedThreadPool(r->{ Thread t=new Thread(r,"apri-video"); t.setDaemon(true); return t; });
     private static final HandlerThread HT=new HandlerThread("frame-pronti"); static { HT.start(); }
     public final int tex; private final SurfaceTexture st; private final Surface sup; private final Semaphore pronto=new Semaphore(0); public final float[] matrice=new float[16];
-    private MediaExtractor ex; private MediaCodec mc; private Future<?> apertura; public volatile String errore;
+    private MediaExtractor ex; private MediaCodec mc; private Future<?> apertura; public volatile String errore; private volatile String tipo="";
     private boolean finIn,finOut; private int pend=-1; private long pendPts; private final MediaCodec.BufferInfo bi=new MediaCodec.BufferInfo();
-    public long pts=-1; private boolean inviati; private boolean chiuso;
+    public long pts=-1; private boolean inviati; private boolean chiuso; private boolean primo; private long cercato=Long.MIN_VALUE; private final java.util.TreeSet<Long> attesi=new java.util.TreeSet<>();
 
     public Decoder(Context ctx,String uri){
         int[] t=new int[1]; GLES30.glGenTextures(1,t,0); tex=t[0]; GLES30.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES,tex);
@@ -31,7 +31,7 @@ public class Decoder {
         for(int i=0;i<ex.getTrackCount();i++){ MediaFormat q=ex.getTrackFormat(i); if(q.getString(MediaFormat.KEY_MIME).startsWith("video/")){ ex.selectTrack(i); f=q; break; } }
         if(f==null) throw new Exception("Nessuna traccia video"); f.setInteger(MediaFormat.KEY_ROTATION,0);
         if(Build.VERSION.SDK_INT>=31) f.setInteger(MediaFormat.KEY_COLOR_TRANSFER_REQUEST,MediaFormat.COLOR_TRANSFER_SDR_VIDEO); // i video HDR vengono convertiti in SDR
-        MediaCodec c=MediaCodec.createDecoderByType(f.getString(MediaFormat.KEY_MIME));
+        tipo=f.getString(MediaFormat.KEY_MIME).replace("video/","")+" "+f.getInteger(MediaFormat.KEY_WIDTH)+"×"+f.getInteger(MediaFormat.KEY_HEIGHT); MediaCodec c=MediaCodec.createDecoderByType(f.getString(MediaFormat.KEY_MIME));
         try{ c.configure(f,sup,null,0); c.start(); }
         catch(Exception e){ c.release(); f.removeKey(MediaFormat.KEY_COLOR_TRANSFER_REQUEST); c=MediaCodec.createDecoderByType(f.getString(MediaFormat.KEY_MIME)); c.configure(f,sup,null,0); c.start(); }
         mc=c;
@@ -40,11 +40,11 @@ public class Decoder {
     /** Vero se il codec è già partito: serve a non bloccare l'anteprima. */
     public boolean aperturaFinita(){ return apertura==null||apertura.isDone(); }
 
-    private void salta(long us){ if(inviati) mc.flush(); ex.seekTo(Math.max(0,us),MediaExtractor.SEEK_TO_PREVIOUS_SYNC); finIn=finOut=false; pend=-1; pts=-1; inviati=false; }
+    private void salta(long us){ if(inviati) mc.flush(); ex.seekTo(Math.max(0,us),MediaExtractor.SEEK_TO_PREVIOUS_SYNC); finIn=finOut=false; pend=-1; pts=-1; inviati=false; cercato=us; attesi.clear(); }
 
     private void nutri(){
         while(!finIn){ int i=mc.dequeueInputBuffer(0); if(i<0) return; ByteBuffer b=mc.getInputBuffer(i); int n=ex.readSampleData(b,0);
-            if(n<0){ mc.queueInputBuffer(i,0,0,0,MediaCodec.BUFFER_FLAG_END_OF_STREAM); finIn=true; } else { mc.queueInputBuffer(i,0,n,ex.getSampleTime(),0); ex.advance(); } inviati=true; }
+            if(n<0){ mc.queueInputBuffer(i,0,0,0,MediaCodec.BUFFER_FLAG_END_OF_STREAM); finIn=true; } else { long q=ex.getSampleTime(); attesi.add(q); mc.queueInputBuffer(i,0,n,q,0); ex.advance(); } inviati=true; }
     }
     /** Prende il prossimo fotogramma decodificato (senza mostrarlo). */
     private boolean prossimo(long scadenza){
@@ -62,12 +62,15 @@ public class Decoder {
     public boolean fotogramma(long us){
         if(chiuso||!aperto()) return false;
         try{
-            long lim=us+4000; if(pts>=0&&(us<pts-4000||us>pts+1_200_000)||pts<0&&!inviati) salta(us);
+            long lim=us+4000; if(pts>=0&&us<pts-4000&&us>=cercato&&primo) return true; // prima del primo fotogramma del video: resta quello
+            if(pts>=0&&(us<pts-4000||us>pts+1_200_000)||pts<0&&!inviati) salta(us);
             // Si tiene fermo al massimo un fotogramma per volta: alcuni decodificatori hanno pochissimi buffer.
-            long sc=System.nanoTime()+3_000_000_000L;
-            while(prossimo(sc)){ boolean oltre=pendPts>lim; if(oltre&&pts>=0) break; int b=pend; long q=pendPts; pend=-1;
-                if(q<lim-250_000&&!finOut) mc.releaseOutputBuffer(b,false); else if(!mostra(b,q)){ errore="Il decodificatore non risponde"; return false; } if(oltre) break; sc=System.nanoTime()+3_000_000_000L; }
-            if(pend<0&&!finOut){ errore="Il decodificatore non risponde"; return false; } return pts>=0;
+            long sc=System.nanoTime()+3_000_000_000L; boolean fatto=false;
+            while(prossimo(sc)){ boolean oltre=pendPts>lim; if(oltre&&pts>=0){ fatto=true; break; } int b=pend; long q=pendPts; pend=-1;
+                attesi.headSet(q,true).clear(); Long dopo=attesi.isEmpty()?null:attesi.first();
+                // si salta solo se nel video c'è di sicuro un fotogramma più vicino all'istante chiesto
+                if(dopo!=null&&dopo<=lim) mc.releaseOutputBuffer(b,false); else if(!mostra(b,q)){ errore="Il decodificatore non risponde ("+tipo+")"; return false; } primo=oltre; if(oltre){ fatto=true; break; } sc=System.nanoTime()+3_000_000_000L; }
+            if(!fatto&&!finOut){ errore="Il decodificatore non risponde ("+tipo+")"; return false; } return pts>=0;
         }catch(IllegalStateException e){ errore="Decodifica interrotta: "+e.getMessage(); return false; }
     }
     /** Lettura in sequenza, un fotogramma alla volta (analisi). */
