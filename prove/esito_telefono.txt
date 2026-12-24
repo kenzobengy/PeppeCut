@@ -1,0 +1,116 @@
+   riproduzione: 1515 ms in circa 1500
+OK   schermate (33450 ms)
+   ritaglio [0.0, 0.34179688, 1.0, 0.6582031] -> [0.0, 0.21875, 1.0, 0.78125]
+   dissolvenza col dito 1383113
+   file in galleria 41, colonne 2
+   era una foto: provo il file dopo
+OK   funzioni nuove (92114 ms)
+   aperto e visibile in 2970 ms
+   giro 0 luce 115.24673913043478 a 2136854
+   giro 1 luce 115.29565217391304 a 2107958
+   giro 2 luce 115.28695652173913 a 2097812
+   chip bloccato: visibile dopo 20 ms
+   seconda volta: visibile dopo 60 ms
+   14:22:25.281 decoder OMX.android.goldfish.h264.decoder avc 1280×720
+      (1 volte)
+   14:22:41.325 decoder OMX.android.goldfish.h264.decoder avc 640×360
+      (1 volte)
+   14:22:45.140 decoder OMX.android.goldfish.h264.decoder avc 1280×720
+      (1 volte)
+   14:22:49.716 decoder OMX.android.goldfish.h264.decoder avc 640×360
+      (2 volte)
+   14:22:59.143 decoder OMX.android.goldfish.h264.decoder avc 1280×720
+   14:22:59.150 decoder OMX.android.goldfish.h264.decoder avc 640×360
+      (1 volte)
+   14:23:10.803 decoder OMX.android.goldfish.h264.decoder avc 1280×720
+   14:23:10.970 decoder OMX.android.goldfish.h264.decoder avc 640×360
+      (4 volte)
+   14:24:13.765 decoder OMX.android.goldfish.h264.decoder avc 1280×720
+   14:24:14.298 decoder OMX.android.goldfish.h264.decoder avc 640×360
+      (1 volte)
+   14:24:16.899 decoder OMX.android.goldfish.h264.decoder avc 1280×720
+   14:24:17.049 decoder OMX.android.goldfish.h264.decoder avc 640×360
+      (1 volte)
+   14:24:25.030 decoder OMX.android.goldfish.h264.decoder avc 1280×720
+   14:24:25.264 decoder OMX.android.goldfish.h264.decoder avc 640×360
+   14:24:25.484 decoder OMX.android.goldfish.h264.decoder avc 1280×720
+      (1 volte)
+   14:25:01.294 decodifica impostata: 0
+   14:25:01.333 decoder OMX.android.goldfish.h264.decoder avc 1280×720
+   14:25:02.547 OMX.android.goldfish.h264.decoder: Il decodificatore non risponde (avc 1280×720) | pts -1 pend -1 fineIn false fineOut false entrati 0 usciti 0 saltati 0
+   14:25:02.547 il chip si blocca con video/avc: da ora decodifica sicura
+   14:25:02.668 riprovo 1: ritardo.mp4
+   14:25:02.683 decoder OMX.google.h264.decoder avc 1280×720
+      (1 volte)
+
+   decoder tolto 0 in riproduzione: di nuovo visibile dopo altri 32 ms, luce 60.017391304347825 a 378270
+   decoder tolto 1 in pausa: di nuovo visibile dopo altri 20 ms, luce 115.54891304347827 a 1000000
+   decoder tolto 2 in riproduzione: di nuovo visibile dopo altri 52 ms, luce 59.083695652173915 a 444458
+   decoder tolto 3 in pausa: di nuovo visibile dopo altri 58 ms, luce 49.74130434782609 a 1000000
+   14:22:25.281 decoder OMX.android.goldfish.h264.decoder avc 1280×720
+      (1 volte)
+   14:22:41.325 decoder OMX.android.goldfish.h264.decoder avc 640×360
+      (1 volte)
+   14:22:45.140 decoder OMX.android.goldfish.h264.decoder avc 1280×720
+      (1 volte)
+   14:22:49.716 decoder OMX.android.goldfish.h264.decoder avc 640×360
+      (2 volte)
+   14:22:59.143 decoder OMX.android.goldfish.h264.decoder avc 1280×720
+   14:22:59.150 decoder OMX.android.goldfish.h264.decoder avc 640×360
+      (1 volte)
+   14:23:10.803 decoder OMX.android.goldfish.h264.decoder avc 1280×720
+   14:23:10.970 decoder OMX.android.goldfish.h264.decoder avc 640×360
+      (4 volte)
+   14:24:13.765 decoder OMX.android.goldfish.h264.decoder avc 1280×720
+   14:24:14.298 decoder OMX.android.goldfish.h264.decoder avc 640×360
+      (1 volte)
+   14:24:16.899 decoder OMX.android.goldfish.h264.decoder avc 1280×720
+   14:24:17.049 decoder OMX.android.goldfish.h264.decoder avc 640×360
+      (1 volte)
+   14:24:25.030 decoder OMX.android.goldfish.h264.decoder avc 1280×720
+   14:24:25.264 decoder OMX.android.goldfish.h264.decoder avc 640×360
+   14:24:25.484 decoder OMX.android.goldfish.h264.decoder avc 1280×720
+      (1 volte)
+   14:25:01.294 decodifica impostata: 0
+   14:25:01.333 decoder OMX.android.goldfish.h264.decoder avc 1280×720
+   14:25:02.547 OMX.android.goldfish.h264.decoder: Il decodificatore non risponde (avc 1280×720) | pts -1 pend -1 fineIn false fineOut false entrati 0 usciti 0 saltati 0
+   14:25:02.547 il chip si blocca con video/avc: da ora decodifica sicura
+   14:25:02.668 riprovo 1: ritardo.mp4
+   14:25:02.683 decoder OMX.google.h264.decoder avc 1280×720
+      (1 volte)
+   14:25:04.326 decodifica impostata: 0
+   14:25:04.347 decoder OMX.android.goldfish.h264.decoder avc 1280×720
+   14:25:05.829 OMX.android.goldfish.h264.decoder: Decodifica interrotta | pts 1000000 pend 1 fineIn false fineOut false entrati 39 usciti 30 saltati 28
+   14:25:05.830 il chip si blocca con video/avc: da ora decodifica sicura
+   14:25:05.951 riprovo 1: ritardo.mp4
+   14:25:05.964 decoder OMX.google.h264.decoder avc 1280×720
+   14:25:07.392 OMX.google.h264.decoder: Decodifica interrotta | pts 1500000 pend 4 fineIn false fineOut false entrati 76 usciti 53 saltati 38
+   14:25:07.513 riprovo 2: ritardo.mp4
+   14:25:07.536 decoder OMX.android.goldfish.h264.decoder avc 1280×720
+   14:25:08.863 OMX.android.goldfish.h264.decoder: Decodifica interrotta | pts 1500000 pend 2 fineIn false fineOut false entrati 55 usciti 45 saltati 42
+   14:25:08.984 riprovo 3: ritardo.mp4
+   14:25:09.002 decoder OMX.google.h264.decoder avc 1280×720
+   14:25:10.490 OMX.google.h264.decoder: Decodifica interrotta | pts 1500000 pend 4 fineIn false fineOut false entrati 90 usciti 61 saltati 34
+   14:25:10.499 video non visibile a 1000 ms
+   14:25:11.321 riprovo 4: ritardo.mp4
+   14:25:11.345 decoder OMX.android.goldfish.h264.decoder avc 1280×720
+
+OK   dissolvenza, filigrana e guasto del decoder (45439 ms)
+OK   formato visibile (11959 ms)
+   s.mp4 640x360 nessuna
+   Questo video è un po' più largo del 16:9: resterebbero due strisce nere.
+Tocca 16:9 in alto per toglierle
+OK   strisce nere (33905 ms)
+OK   aspetto e verticale (21618 ms)
+   ferma a 5528645 con passaggio 4000000
+   striscia scorsa di 237
+   tirata col dito a 1999999
+OK   transizioni da trascinare (33959 ms)
+   accorciata da 5000000 a 1323369
+   scala 28.55875 largo 640 densita 2.625
+   scorsa a 3585590
+OK   gesti sulla linea del tempo (15260 ms)
+   trovata V11 https://github.com/kenzobengy/PeppeCut/releases/download/V11/PeppeCut_V11.apk
+OK   avviso di aggiornamento (8725 ms)
+   Salvato nella galleria, cartella Movies/PeppeCut (0,2 MB) / null
+OK   esportazione dal servizio (5316 ms)
