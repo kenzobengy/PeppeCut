@@ -1,7 +1,7 @@
-**Novità V11**
-- Grafica più leggera in tutti i menù: bordi sottili, linee al posto dei blocchi grigi, colore solo dove serve
-- Schermata iniziale con due riquadri affiancati; Aspetto è l'icona a tavolozza accanto alla «i»
-- Nell'editor si colora solo l'icona attiva; nel menù Esporta il preset scelto ha nome colorato e spunta
+**Novità V12**
+- Preavviso delle strisce nere: se il video non ha proprio la forma del formato, l'app lo dice quando lo importi
+- Nel menù Esporta vedi come verrà e scegli: Riempi, con la parte che si taglia, oppure Lascia così
+- Se la differenza è grande c'è anche lo sfondo sfocato
 
 Montaggio video per telefono e tablet Android (da Android 10).
 

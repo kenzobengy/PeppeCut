@@ -13,7 +13,7 @@ public class Project {
     public static synchronized String nuovoId(){ return Long.toString(System.currentTimeMillis()&0xffffffffL,36)+Integer.toString(RND.nextInt(1<<24),36); }
 
     public static class Filigrana { public String uri=""; public float x=.40f,y=-.40f,dim=16,opacita=.7f; public boolean on=true; /** 0 automatica, 1 segue ogni dissolvenza, 2 sempre visibile */ public int modo=0; }
-    /** Cosa si vede dove il video principale non copre il quadro: 0 nero, 1 copia sfocata. */ public int sfondo;
+    /** Cosa si vede dove il video principale non copre il quadro: 0 nero, 1 copia sfocata. */ public int sfondo; /** Ha scelto di tenere le strisce nere: non chiederglielo più. */ public boolean bandeOk;
     /** Volume generale del mixer. */ public float volume=1;
     /** Copertina: clip e istante sorgente da mostrare solo nel primo fotogramma. */ public String copClip=""; public long copUs;
 
@@ -95,7 +95,16 @@ public class Project {
         return lim(f); }
     private static float lim(float x){ return Math.max(0,Math.min(1,x)); }
     /** Vero se il video principale ha proporzioni diverse dal formato, quindi avanzano bande oppure si tagliano i bordi. */
-    public boolean proporzioniDiverse(){ for(Clip c:tracce[0].clip){ boolean g=(c.rotSorgente+c.rot)%180!=0; float w=c.w*(1-c.cl-c.cr),h=c.h*(1-c.ct-c.cb),r=g?h/w:w/h; if(Math.abs(r*ah/aw-1)>.01f) return true; } return false; }
+    public boolean proporzioniDiverse(){ for(Clip c:tracce[0].clip){ boolean g=(c.rotSorgente+c.rot)%180!=0; float w=c.w*(1-c.cl-c.cr),h=c.h*(1-c.ct-c.cb),r=g?h/w:w/h; if(Math.abs(r*ah/aw-1)>.003f) return true; } return false; }
+    /** Strisce nere che resterebbero attorno a una clip di V1. */
+    public static class Bande { public Clip clip; public int quante; /** Vero se sono sopra e sotto, falso se ai lati. */ public boolean sopra; /** Parte dello schermo occupata da ogni striscia, e parte di video persa per lato riempiendo. */ public float parte,taglio;
+        public boolean grandi(){ return taglio>.05f; } }
+    /** La striscia più grande, contando solo le clip lasciate come sono: chi ha spostato o ridimensionato l'ha fatto apposta. */
+    public Bande bande(){ Bande b=null; int n=0; if(sfondo==0) for(Clip c:tracce[0].clip){ Bande x=bande(c); if(x==null) continue; n++; if(b==null||x.taglio>b.taglio) b=x; } if(b!=null) b.quante=n; return b; }
+    public Bande bande(Clip c){ if(c.tipo==Clip.AUDIO||c.riempi||c.scala!=1||c.x!=0||c.y!=0||c.angolo!=0) return null; boolean g=(c.rotSorgente+c.rot)%180!=0; float w=c.w*(1-c.cl-c.cr),h=c.h*(1-c.ct-c.cb),q=(g?h/w:w/h)*ah/aw; if(!(q>0)||Math.abs(q-1)<=.003f) return null; Bande b=new Bande(); b.clip=c; b.quante=1; b.sopra=q>1; b.parte=b.taglio=(1-(q>1?1/q:q))/2; return b; }
+    public void togliBande(){ for(Clip c:tracce[0].clip) if(c.scala==1&&c.x==0&&c.y==0&&c.angolo==0) c.riempi=true; }
+    /** Per esempio: «è un po' più largo del 16:9». */
+    public String confronto(Bande b){ return "è "+(b.grandi()?"molto":"un po'")+" più "+(b.sopra?"largo":"stretto")+(aw==1&&ah==1?" dell'1:1":" del "+aw+":"+ah); }
     /** 0 bande nere, 1 riempi, 2 sfondo sfocato. */
     public int riempimento(){ boolean t=!tracce[0].clip.isEmpty(); for(Clip c:tracce[0].clip) if(!c.riempi) t=false; return t?1:sfondo==1?2:0; }
     public void setRiempimento(int i){ for(Clip c:tracce[0].clip) c.riempi=i==1; sfondo=i==2?1:0; }
@@ -123,7 +132,7 @@ public class Project {
             for(Traccia t:tracce){ JSONArray cs=new JSONArray(),fs=new JSONArray(); for(Clip c:t.clip) cs.put(c.toJson()); for(Fx f:t.catena) fs.put(f.toJson());
                 ts.put(new JSONObject().put("clip",cs).put("fx",fs).put("vol",(double)t.volume).put("muta",t.muta)); }
             o.put("tracce",ts); JSONArray tt=new JSONArray(); for(Titolo t:titoli) tt.put(t.toJson()); o.put("titoli",tt);
-            o.put("fil",new JSONObject().put("uri",filigrana.uri).put("x",(double)filigrana.x).put("y",(double)filigrana.y).put("dim",(double)filigrana.dim).put("op",(double)filigrana.opacita).put("on",filigrana.on).put("modo",filigrana.modo)); o.put("volm",(double)volume).put("copc",copClip).put("copu",copUs).put("sfo",sfondo);
+            o.put("fil",new JSONObject().put("uri",filigrana.uri).put("x",(double)filigrana.x).put("y",(double)filigrana.y).put("dim",(double)filigrana.dim).put("op",(double)filigrana.opacita).put("on",filigrana.on).put("modo",filigrana.modo)); o.put("volm",(double)volume).put("copc",copClip).put("copu",copUs).put("sfo",sfondo).put("bok",bandeOk);
             return o;
         }catch(JSONException e){ throw new RuntimeException(e); }
     }
@@ -136,7 +145,7 @@ public class Project {
                 JSONArray cs=q.optJSONArray("clip"),fs=q.optJSONArray("fx"); if(cs!=null) for(int j=0;j<cs.length();j++) t.clip.add(Clip.from(cs.getJSONObject(j))); if(fs!=null) for(int j=0;j<fs.length();j++) t.catena.add(Fx.from(fs.getJSONObject(j))); }
             JSONArray tt=o.optJSONArray("titoli"); if(tt!=null) for(int i=0;i<tt.length();i++) p.titoli.add(Titolo.from(tt.getJSONObject(i)));
             JSONObject f=o.optJSONObject("fil"); if(f!=null){ p.filigrana.uri=f.optString("uri"); p.filigrana.x=(float)f.optDouble("x",.4); p.filigrana.y=(float)f.optDouble("y",-.4); p.filigrana.dim=(float)f.optDouble("dim",16); p.filigrana.opacita=(float)f.optDouble("op",.7); p.filigrana.on=f.optBoolean("on",true); p.filigrana.modo=f.optInt("modo",0); }
-            p.volume=(float)o.optDouble("volm",1); p.copClip=o.optString("copc",""); p.copUs=o.optLong("copu"); p.sfondo=o.optInt("sfo",0);
+            p.volume=(float)o.optDouble("volm",1); p.copClip=o.optString("copc",""); p.copUs=o.optLong("copu"); p.sfondo=o.optInt("sfo",0); p.bandeOk=o.optBoolean("bok");
             p.sistema(); return p;
         }catch(JSONException e){ throw new RuntimeException(e); }
     }
