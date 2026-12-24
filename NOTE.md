@@ -1,9 +1,8 @@
-**Novità V09**
-- Transizioni: si trascinano dall'elenco sul punto tra due clip, su V1, V2 e V3, e incrociano anche l'audio
-- La transizione si vede come rettangolo colorato: toccandola si cambiano tipo e durata, oppure si tirano i bordi
-- Chiudi spazio: accosta una clip a quella prima
-- Corretto il video nero sui telefoni in cui il decodificatore del chip si blocca: l'app passa subito a quello di Android e se lo ricorda
-- Dall'occhio in alto si può scegliere la decodifica: automatica, chip o sicura
+**Novità V10**
+- Aspetto: dalla schermata iniziale scegli il colore dell'app tra azzurro, ambra, turchese, verde, corallo, viola e grigio
+- Nuovi preset: Post Instagram orizzontale 16:9 e TikTok
+- Da un montaggio orizzontale si può esportare anche una copia verticale per Reel e Storie, senza toccare l'originale
+- Icona azzurra
 
 Montaggio video per telefono e tablet Android (da Android 10).
 

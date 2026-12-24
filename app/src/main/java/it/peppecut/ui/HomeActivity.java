@@ -14,15 +14,22 @@ import java.text.SimpleDateFormat;
 import java.util.*;
 
 public class HomeActivity extends Activity {
-    private LinearLayout lista,avviso; private Aggiorna.Versione nuova;
-    @Override protected void onCreate(Bundle b){ super.onCreate(b);
+    private LinearLayout lista,avviso; private boolean aspetto; private Aggiorna.Versione nuova;
+    @Override protected void onCreate(Bundle b){ super.onCreate(b); costruisci();
+        if(App.errore(this).exists()) try{ String e=new String(Files.readAllBytes(App.errore(this).toPath())); App.errore(this).delete(); new AlertDialog.Builder(this).setTitle("L'app si era chiusa per un errore").setMessage(e.length()>1500?e.substring(0,1500):e).setPositiveButton("Copia errore",(d,i)->copia(e)).setNegativeButton("Chiudi",null).show(); }catch(Exception ignored){}
+    }
+    /** Tutta la schermata: si rifà da capo quando cambia il colore. */
+    private void costruisci(){
         ScrollView s=new ScrollView(this); LinearLayout l=Ui.col(this); int p=Ui.dp(this,20); l.setPadding(p,Ui.dp(this,16),p,p); s.addView(l); setContentView(s);
-        LinearLayout h=Ui.riga(this); TextView t=Ui.testo(this,"PeppeCut",28,Ui.TESTO); t.setTypeface(android.graphics.Typeface.create("sans-serif-medium",android.graphics.Typeface.NORMAL)); h.addView(t,Ui.lp(0,Ui.WC,1)); h.addView(Ui.icona(this,R.drawable.ic_info,"Informazioni",this::info)); l.addView(h); avviso=Ui.col(this); l.addView(avviso);
+        LinearLayout h=Ui.riga(this); TextView t=Ui.testo(this,"PeppeCut",28,Ui.TESTO); t.setTypeface(android.graphics.Typeface.create("sans-serif-medium",android.graphics.Typeface.NORMAL)); Ui.ellissi(t); h.addView(t,Ui.lp(0,Ui.WC,1)); TextView as=Ui.bottone(this,"Aspetto",false,()->{ aspetto=!aspetto; costruisci(); aggiorna(); }); as.setMinHeight(Ui.dp(this,40)); h.addView(as); h.addView(Ui.icona(this,R.drawable.ic_info,"Informazioni",this::info)); l.addView(h); if(aspetto) l.addView(colori(),Ui.m(this,Ui.lp(Ui.MP,Ui.WC,0),0,12,0,0)); avviso=Ui.col(this); l.addView(avviso);
         l.addView(Ui.bottone(this,"Nuovo montaggio",true,this::nuovo),Ui.m(this,Ui.lp(Ui.MP,Ui.dp(this,56),0),0,14,0,10));
         l.addView(Ui.bottone(this,"Converti o comprimi",false,()->scegli(2)));
         l.addView(Ui.sezione(this,"I tuoi montaggi"),Ui.m(this,Ui.lp(Ui.WC,Ui.WC,0),0,10,0,4)); lista=Ui.col(this); l.addView(lista);
-        if(App.errore(this).exists()) try{ String e=new String(Files.readAllBytes(App.errore(this).toPath())); App.errore(this).delete(); new AlertDialog.Builder(this).setTitle("L'app si era chiusa per un errore").setMessage(e.length()>1500?e.substring(0,1500):e).setPositiveButton("Copia errore",(d,i)->copia(e)).setNegativeButton("Chiudi",null).show(); }catch(Exception ignored){}
     }
+    /** Pallini dei colori: un tocco e l'app cambia subito. */
+    private View colori(){ LinearLayout l=Ui.col(this); l.setBackground(Ui.sf(this,Ui.PIANO,12)); int q=Ui.dp(this,10); l.setPadding(q,q,q,q); l.addView(Ui.testo(this,"Colore dell'app",15,Ui.TESTO),Ui.m(this,Ui.lp(Ui.WC,Ui.WC,0),4,0,0,6)); int sel=Ui.accento(this); LinearLayout r=null;
+        for(int i=0;i<8;i++){ if(i%4==0){ r=Ui.riga(this); l.addView(r); } LinearLayout c=Ui.col(this); if(i<Ui.NOMI_ACC.length){ int k=i; c.setGravity(Gravity.CENTER); c.setPadding(0,Ui.dp(this,6),0,Ui.dp(this,6)); android.graphics.drawable.GradientDrawable g=Ui.sf(this,Ui.COLORI_ACC[i],20); ImageView p=new ImageView(this); p.setBackground(g); if(i==sel){ p.setImageResource(R.drawable.ic_ok); p.setColorFilter(Ui.INCHIOSTRO); int z=Ui.dp(this,8); p.setPadding(z,z,z,z); } c.addView(p,new LinearLayout.LayoutParams(Ui.dp(this,40),Ui.dp(this,40))); TextView n=Ui.testo(this,Ui.NOMI_ACC[i],12,i==sel?Ui.TESTO:Ui.TENUE); n.setMaxLines(1); c.addView(n,Ui.m(this,Ui.lp(Ui.WC,Ui.WC,0),0,4,0,0)); c.setContentDescription("Colore "+Ui.NOMI_ACC[i]+(i==sel?", scelto":"")); c.setOnClickListener(v->{ Ui.setAccento(this,k); costruisci(); aggiorna(); mostraAvviso(); }); } r.addView(c,Ui.lp(0,Ui.WC,1)); }
+        return l; }
     private void copia(String s){ getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("PeppeCut",s)); Ui.toast(this,"Copiato"); }
     @Override protected void onResume(){ super.onResume(); aggiorna(); if(ultimaRicerca==0||SystemClock.elapsedRealtime()-ultimaRicerca>120_000){ ultimaRicerca=SystemClock.elapsedRealtime(); cercaAggiornamento(false); } }
     private static long ultimaRicerca;

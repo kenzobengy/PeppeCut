@@ -8,7 +8,7 @@ public class Project {
     public static final int NV=3, NT=7;
     public static final String[] NOMI_TRACCE={"Video 1","Video 2","Video 3","Audio 1","Audio 2","Audio 3","Audio 4"};
     public static final int[][] FORMATI={{16,9},{4,3},{9,16},{4,5},{1,1}};
-    public static final String[] NOMI_FORMATI={"Orizzontale 16:9: YouTube, Facebook","Orizzontale 4:3: classico","Verticale 9:16: Reel, Storie, Shorts","Verticale 4:5: post Instagram","Quadrato 1:1: post"};
+    public static final String[] NOMI_FORMATI={"Orizzontale 16:9: YouTube, Instagram, Facebook","Orizzontale 4:3: classico","Verticale 9:16: Reel, Storie, TikTok, Shorts","Verticale 4:5: post Instagram","Quadrato 1:1: post"};
     private static final Random RND=new Random();
     public static synchronized String nuovoId(){ return Long.toString(System.currentTimeMillis()&0xffffffffL,36)+Integer.toString(RND.nextInt(1<<24),36); }
 

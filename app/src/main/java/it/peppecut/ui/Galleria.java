@@ -67,6 +67,6 @@ public class Galleria extends Dialog {
             Bitmap b=v.tipo==Clip.AUDIO?null:MINI.get(v.uri); h.im.setTag(v.uri); if(v.tipo==Clip.AUDIO||b==null){ h.im.setScaleType(ImageView.ScaleType.CENTER); h.im.setColorFilter(Ui.TENUE); h.im.setImageResource(v.tipo==Clip.AUDIO?R.drawable.ic_audio:R.drawable.ic_video); } else mini(h.im,b);
             if(v.tipo!=Clip.AUDIO&&b==null){ ImageView im=h.im; Uri u=v.uri; EX.submit(()->{ if(!u.equals(im.getTag())) return; try{ Bitmap x=a.getContentResolver().loadThumbnail(u,new Size(240,240),null); MINI.put(u,x); im.post(()->{ if(u.equals(im.getTag())) mini(im,x); }); }catch(Exception ignored){} }); } return c; }
         private void mini(ImageView i,Bitmap b){ i.setColorFilter(null); i.setScaleType(ImageView.ScaleType.CENTER_CROP); i.setImageBitmap(b); }
-        private android.graphics.drawable.Drawable bordo(){ android.graphics.drawable.GradientDrawable g=Ui.sf(a,0x33E9A13B,6); g.setStroke(Ui.dp(a,2),Ui.ACC); return g; }
+        private android.graphics.drawable.Drawable bordo(){ android.graphics.drawable.GradientDrawable g=Ui.sf(a,Ui.velo(0x33),6); g.setStroke(Ui.dp(a,2),Ui.ACC); return g; }
     };
 }

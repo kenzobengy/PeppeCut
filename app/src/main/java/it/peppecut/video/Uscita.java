@@ -29,8 +29,8 @@ public class Uscita {
     public static class Preset { public final String nome,nota; final int aw,ah,corto,fps,q; Preset(String n,String t,int aw,int ah,int c,int f,int q){ nome=n; nota=t; this.aw=aw; this.ah=ah; corto=c; fps=f; this.q=q; }
         public boolean adatto(Project p){ return aw==0||aw==p.aw&&ah==p.ah; } public Uscita crea(Project p){ Uscita u=new Uscita(); u.fps=fps; u.lato(corto,p.aw,p.ah); u.qualita(q); return u; } }
     public static final Preset[] PRESET={
-        new Preset("YouTube 1080p","Buono per quasi tutto",16,9,1080,30,2), new Preset("YouTube 1080p 60","Movimento più fluido",16,9,1080,60,2), new Preset("YouTube 4K","Massimo dettaglio, file grande",16,9,2160,30,1),
-        new Preset("Instagram Reel e Storie","Verticale a tutto schermo",9,16,1080,30,1), new Preset("YouTube Shorts","Verticale, qualità alta",9,16,1080,30,2), new Preset("Facebook Reel","Verticale",9,16,1080,30,1),
+        new Preset("YouTube 1080p","Buono per quasi tutto",16,9,1080,30,2), new Preset("YouTube 1080p 60","Movimento più fluido",16,9,1080,60,2), new Preset("YouTube 4K","Massimo dettaglio, file grande",16,9,2160,30,1), new Preset("Post Instagram","Orizzontale",16,9,1080,30,1),
+        new Preset("Instagram Reel e Storie","Verticale a tutto schermo",9,16,1080,30,1), new Preset("TikTok","Verticale a tutto schermo",9,16,1080,30,1), new Preset("YouTube Shorts","Verticale, qualità alta",9,16,1080,30,2), new Preset("Facebook Reel","Verticale",9,16,1080,30,1),
         new Preset("Facebook 1080p","Orizzontale",16,9,1080,30,1), new Preset("Post Instagram","Quadrato",1,1,1080,30,1), new Preset("Post Instagram","Verticale 4:5",4,5,1080,30,1), new Preset("Post Facebook","Quadrato",1,1,1080,30,1),
         new Preset("Classico 4:3","1440×1080",4,3,1080,30,2), new Preset("Leggero 720p","Per WhatsApp ed email",0,0,720,30,0) };
 
