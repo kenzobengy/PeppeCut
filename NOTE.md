@@ -1,8 +1,7 @@
-**Novità V10**
-- Aspetto: dalla schermata iniziale scegli il colore dell'app tra azzurro, ambra, turchese, verde, corallo, viola e grigio
-- Nuovi preset: Post Instagram orizzontale 16:9 e TikTok
-- Da un montaggio orizzontale si può esportare anche una copia verticale per Reel e Storie, senza toccare l'originale
-- Icona azzurra
+**Novità V11**
+- Grafica più leggera in tutti i menù: bordi sottili, linee al posto dei blocchi grigi, colore solo dove serve
+- Schermata iniziale con due riquadri affiancati; Aspetto è l'icona a tavolozza accanto alla «i»
+- Nell'editor si colora solo l'icona attiva; nel menù Esporta il preset scelto ha nome colorato e spunta
 
 Montaggio video per telefono e tablet Android (da Android 10).
 
