@@ -1,0 +1,41 @@
+   rosso ffb60001 verde ff0fe906 blu ff0000bf grigio ff7e7f80
+OK   fotogrammi esatti e colori (6282 ms)
+   0ms=0 (2249ms) 20ms=0 (19ms) 1000ms=28 (561ms) 2500ms=73 (601ms) 0ms=0 (251ms) 30ms=0 (15ms) 
+OK   video particolare ritardo.mp4 (3752 ms)
+   0ms=0 (2608ms) 1000ms=0 (72ms) 1600ms=45 (400ms) 2900ms=45 (274ms) 4300ms=90 (281ms) 4510ms=135 (93ms) 100ms=0 (129ms) 
+OK   video particolare rado.mp4 (3888 ms)
+   angolo ingrandito ffb60001
+   filigrana sul nero: [0, 0, 164]
+   nero nel video: 0-1041666 / 4106667-4940000
+OK   ritaglio, PIP e filigrana (44931 ms)
+OK   copertina nel primo fotogramma (13587 ms)
+OK   audio sganciato e incrocio (7885 ms)
+   banda in alto: [0.0, 112.24999999999999, 87.4]
+OK   sfondo sfocato e riempi (3884 ms)
+   c2.goldfish.h264.decoder software false
+   c2.android.avc.decoder software true
+   OMX.google.h264.decoder software true
+OK   esportazione con il chip bloccato (10694 ms)
+   rotazione letta 90
+OK   rotazione dei metadati (1883 ms)
+OK   regolazioni immagine (4530 ms)
+   movimento medio per fotogramma: prima 9.671823530517877 px, dopo 0.16845636421235605 px
+OK   stabilizzatore (8927 ms)
+   stima 10672268 durata 13200000
+FERMO 
+## scarica-video: [android.media.MediaCodec.native_dequeueOutputBuffer(Native Method), android.media.MediaCodec.dequeueOutputBuffer(MediaCodec.java:3741), it.peppecut.video.Esportatore.scarica(Esportatore.java:42), it.peppecut.video.Esportatore.lambda$esegui$0(Esportatore.java:33), it.peppecut.video.Esportatore.$r8$lambda$ZGhT2YoHjnqg2LsuMtDAGQ_tcMY(Unknown Source:0), it.peppecut.video.Esportatore$$ExternalSyntheticLambda1.run(D8$$SyntheticClass:0), java.lang.Thread.run(Thread.java:1012)]
+## Thread-2: [dalvik.system.VMStack.getThreadStackTrace(Native Method), java.lang.Thread.getStackTrace(Thread.java:1841), java.lang.Thread.getAllStackTraces(Thread.java:1909), it.peppecut.Prova.lambda$onStart$1(Prova.java:35), it.peppecut.Prova.$r8$lambda$DPtN10194BIRaEXL0aB9VVN8CNc(Unknown Source:0), it.peppecut.Prova$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0), java.lang.Thread.run(Thread.java:1012)]
+## audio-uscita: [android.media.MediaCodec.native_dequeueOutputBuffer(Native Method), android.media.MediaCodec.dequeueOutputBuffer(MediaCodec.java:3741), it.peppecut.video.Esportatore.audio(Esportatore.java:48), it.peppecut.video.Esportatore.lambda$esegui$1(Esportatore.java:33), it.peppecut.video.Esportatore.$r8$lambda$U6yUVKrVF9IoLe1UBKXThjwD9o4(Unknown Source:0), it.peppecut.video.Esportatore$$ExternalSyntheticLambda2.run(D8$$SyntheticClass:0), java.lang.Thread.run(Thread.java:1012)]
+## Instr: it.peppecut.Prova: [android.opengl.EGL14.eglSwapBuffers(Native Method), it.peppecut.video.Egl.scambia(Egl.java:26), it.peppecut.video.Esportatore.esegui(Esportatore.java:34), it.peppecut.Prova.lambda$motore$17(Prova.java:63), it.peppecut.Prova.$r8$lambda$Z0NScb7iIwWuH_WV9KmL9XFeQH4(Unknown Source:0), it.peppecut.Prova$$ExternalSyntheticLambda43.r(D8$$SyntheticClass:0), it.peppecut.Prova.t(Prova.java:26), it.peppecut.Prova.motore(Prova.java:63), it.peppecut.Prova.onStart(Prova.java:36), android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2402)]
+   reale 12923687
+OK   esporta completo H.264 1080p (96215 ms)
+OK   esporta sincronia e numeri (7625 ms)
+   video [video/avc, video/hevc, video/av01, video/x-vnd.on2.vp9, video/x-vnd.on2.vp8] audio [audio/mp4a-latm, aac-he][audio/opus]
+   f_H265HEVC.mp4 210202
+   f_AV1.mp4 125535
+   f_VP9.webm 208754
+   f_VP8.webm 149883
+OK   altri formati (12342 ms)
+OK   transizioni (4675 ms)
+OK   annulla esportazione (7258 ms)
+OK   salvataggio progetto (44 ms)
