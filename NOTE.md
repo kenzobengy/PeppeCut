@@ -4,6 +4,7 @@
 - Qualità dell'anteprima anche a tutto schermo, con la risoluzione; in pausa l'immagine è sempre alla qualità piena
 - Uscendo si torna al montaggio nel punto in cui ti sei fermato
 - Video lunghi: l'audio si sente subito, senza aspettare la preparazione e senza occupare spazio; le onde si disegnano un po' alla volta
+- Eliminando un pezzo, la riga bianca segue la clip che arretra e resta sullo stesso fotogramma
 
 Montaggio video per telefono e tablet Android (da Android 10).
 
