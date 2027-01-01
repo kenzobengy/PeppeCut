@@ -13,7 +13,7 @@ public class Registrazione {
     public interface Lettore { /** Ritorna falso per fermarsi. */ boolean pezzo(int tipo,long ms,ByteBuffer dati) throws Exception; }
     public static class Cifrata extends Exception { public Cifrata(){ super("I video di questa telecamera sono cifrati: per leggerli serve una chiave che nei file non c'è."); } }
 
-    public final Fonte fonte; public final String nome; public long inizio=-1,fine=-1,byteTot; public int fotogrammi,w,h; public long byteAudio,inizioAudio=-1,fineAudio=-1; public boolean hevc; /** SPS e PPS (con VPS per H.265), con i loro separatori. */ public byte[] csd0,csd1;
+    public final Fonte fonte; public final String nome; public long inizio=-1,fine=-1,byteTot; /** Millesimi da aggiungere all'ora di questo file perché segua quello prima senza accavallarsi. */ public long sposta; public int fotogrammi,w,h; public long byteAudio,inizioAudio=-1,fineAudio=-1; public boolean hevc; /** SPS e PPS (con VPS per H.265), con i loro separatori. */ public byte[] csd0,csd1;
     public Registrazione(Fonte f,String n){ fonte=f; nome=n; }
 
     /** Legge solo le intestazioni e il primo fotogramma: veloce anche con file grandi. */
@@ -48,9 +48,10 @@ public class Registrazione {
 
     // ---- riprese ----
     /** File attaccati uno all'altro, senza tempo perso in mezzo. */
-    public static class Ripresa { public final List<Registrazione> file=new ArrayList<>(); public long inizio(){ return file.get(0).inizio; } public long fine(){ return file.get(file.size()-1).fine; } public long durata(){ return (fine()-inizio()+70)*1000; } public long byteTot(){ long s=0; for(Registrazione r:file) s+=r.byteTot; return s; } public boolean audio(){ for(Registrazione r:file) if(r.byteAudio>0) return true; return false; } }
-    /** Ordina con l'ora scritta dentro, perché i nomi si ripetono da una cartella all'altra, e divide dove manca più di un secondo. */
-    public static List<Ripresa> riprese(List<Registrazione> l){ List<Registrazione> o=new ArrayList<>(l); o.sort((a,b)->Long.compare(a.inizio,b.inizio)); List<Ripresa> r=new ArrayList<>(); Registrazione u=null; for(Registrazione x:o){ if(u!=null&&x.inizio<=u.inizio) continue; if(u==null||x.inizio-u.fine>1000||x.inizio<u.fine||!Arrays.equals(x.csd0,u.csd0)||!Arrays.equals(x.csd1,u.csd1)) r.add(new Ripresa()); r.get(r.size()-1).file.add(x); u=x; } return r; }
+    public static class Ripresa { public final List<Registrazione> file=new ArrayList<>(); public long inizio(){ return file.get(0).inizio; } public long fine(){ return file.get(file.size()-1).fine; } public long durata(){ Registrazione u=file.get(file.size()-1); return (u.fine+u.sposta-inizio()+70)*1000; } public long byteTot(){ long s=0; for(Registrazione r:file) s+=r.byteTot; return s; } public boolean audio(){ for(Registrazione r:file) if(r.byteAudio>0) return true; return false; } }
+    /** Ordina con l'ora scritta dentro, perché i nomi si ripetono da una cartella all'altra, e divide dove manca più di un secondo.
+     *  L'orologio dei fotogrammi corre circa dell'1% e si riallinea ogni tanto: una piccola sovrapposizione è la stessa ripresa che continua. */
+    public static List<Ripresa> riprese(List<Registrazione> l){ List<Registrazione> o=new ArrayList<>(l); o.sort((a,b)->Long.compare(a.inizio,b.inizio)); List<Ripresa> r=new ArrayList<>(); Registrazione u=null; for(Registrazione x:o){ if(u!=null&&x.inizio<=u.inizio) continue; x.sposta=0; if(u==null||x.inizio-u.fine>1000||u.fine-x.inizio>1000+(u.fine-r.get(r.size()-1).inizio())/40||!Arrays.equals(x.csd0,u.csd0)||!Arrays.equals(x.csd1,u.csd1)) r.add(new Ripresa()); else x.sposta=u.sposta+Math.max(0,u.fine+70-x.inizio>70?u.fine+70-x.inizio:0); r.get(r.size()-1).file.add(x); u=x; } return r; }
     public static boolean unibili(List<Ripresa> r){ for(Ripresa x:r) if(!Arrays.equals(x.file.get(0).csd0,r.get(0).file.get(0).csd0)||!Arrays.equals(x.file.get(0).csd1,r.get(0).file.get(0).csd1)) return false; return true; }
 
     // ---- audio ----
