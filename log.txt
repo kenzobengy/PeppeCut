@@ -1,0 +1,171 @@
+01-01 20:30:24.481 D/AndroidRuntime( 3343): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-01 20:30:24.494 I/AndroidRuntime( 3343): Using default boot image
+01-01 20:30:24.494 I/AndroidRuntime( 3343): Leaving lock profiling enabled
+01-01 20:30:24.636 D/AndroidRuntime( 3343): Calling main entry com.android.commands.am.Am
+01-01 20:33:23.495 I/AndroidRuntime( 3343): VM exiting with result code 0.
+01-01 20:33:28.110 D/AndroidRuntime(10552): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-01 20:33:28.112 I/AndroidRuntime(10552): Using default boot image
+01-01 20:33:28.112 I/AndroidRuntime(10552): Leaving lock profiling enabled
+01-01 20:33:28.194 D/AndroidRuntime(10552): Calling main entry com.android.commands.am.Am
+01-01 20:35:20.462 I/PROVA   (10565): OK   funzioni nuove (79236 ms)
+01-01 20:35:22.803 I/PROVA   (10565):    aperto e visibile in 1998 ms
+01-01 20:35:26.288 I/PROVA   (10565):    giro 0 luce 115.27485380116958 a 2223270
+01-01 20:35:35.624 I/PROVA   (10565):    giro 1 luce 115.27485380116958 a 2209333
+01-01 20:35:44.912 I/PROVA   (10565):    giro 2 luce 115.23625730994152 a 2128187
+01-01 20:35:51.071 I/PROVA   (10565):    chip bloccato: visibile dopo 24 ms
+01-01 20:35:52.546 I/PROVA   (10565):    seconda volta: visibile dopo 55 ms
+01-01 20:35:53.779 I/PROVA   (10565):    20:33:31.088 decoder OMX.android.goldfish.h264.decoder avc 1280×720
+01-01 20:35:53.779 I/PROVA   (10565):       (1 volte)
+01-01 20:35:53.779 I/PROVA   (10565):    20:33:45.403 decoder OMX.android.goldfish.h264.decoder avc 640×360
+01-01 20:35:53.779 I/PROVA   (10565):       (1 volte)
+01-01 20:35:53.779 I/PROVA   (10565):    20:33:49.175 decoder OMX.android.goldfish.h264.decoder avc 1280×720
+01-01 20:35:53.779 I/PROVA   (10565):       (1 volte)
+01-01 20:35:53.779 I/PROVA   (10565):    20:33:53.952 decoder OMX.android.goldfish.h264.decoder avc 640×360
+01-01 20:35:53.779 I/PROVA   (10565):       (4 volte)
+01-01 20:35:53.779 I/PROVA   (10565):    20:34:01.688 decoder OMX.android.goldfish.h264.decoder avc 1280×720
+01-01 20:35:53.779 I/PROVA   (10565):    20:34:01.760 decoder OMX.android.goldfish.h264.decoder avc 640×360
+01-01 20:35:53.779 I/PROVA   (10565):       (1 volte)
+01-01 20:35:53.779 I/PROVA   (10565):    20:34:13.231 decoder OMX.android.goldfish.h264.decoder avc 1280×720
+01-01 20:35:53.779 I/PROVA   (10565):    20:34:13.373 decoder OMX.android.goldfish.h264.decoder avc 640×360
+01-01 20:35:53.779 I/PROVA   (10565):       (4 volte)
+01-01 20:35:53.779 I/PROVA   (10565):    20:35:06.454 decoder OMX.android.goldfish.h264.decoder avc 1280×720
+01-01 20:35:53.779 I/PROVA   (10565):    20:35:06.754 decoder OMX.android.goldfish.h264.decoder avc 640×360
+01-01 20:35:53.779 I/PROVA   (10565):       (1 volte)
+01-01 20:35:53.779 I/PROVA   (10565):    20:35:11.050 decoder OMX.android.goldfish.h264.decoder avc 1280×720
+01-01 20:35:53.779 I/PROVA   (10565):    20:35:11.185 decoder OMX.android.goldfish.h264.decoder avc 640×360
+01-01 20:35:53.779 I/PROVA   (10565):       (1 volte)
+01-01 20:35:53.779 I/PROVA   (10565):    20:35:17.469 decoder OMX.android.goldfish.h264.decoder avc 1280×720
+01-01 20:35:53.779 I/PROVA   (10565):    20:35:17.624 decoder OMX.android.goldfish.h264.decoder avc 640×360
+01-01 20:35:53.779 I/PROVA   (10565):    20:35:17.843 decoder OMX.android.goldfish.h264.decoder avc 1280×720
+01-01 20:35:53.779 I/PROVA   (10565):       (1 volte)
+01-01 20:35:53.779 I/PROVA   (10565):    20:35:50.744 decodifica impostata: 0
+01-01 20:35:53.779 I/PROVA   (10565):    20:35:50.788 decoder OMX.android.goldfish.h264.decoder avc 1280×720
+01-01 20:35:53.779 I/PROVA   (10565):    20:35:52.001 OMX.android.goldfish.h264.decoder: Il decodificatore non risponde (avc 1280×720) | pts -1 pend -1 fineIn false fineOut false entrati 0 usciti 0 saltati 0
+01-01 20:35:53.779 I/PROVA   (10565):    20:35:52.002 il chip si blocca con video/avc: da ora decodifica sicura
+01-01 20:35:53.779 I/PROVA   (10565):    20:35:52.123 riprovo 1: ritardo.mp4
+01-01 20:35:53.779 I/PROVA   (10565):    20:35:52.139 decoder OMX.google.h264.decoder avc 1280×720
+01-01 20:35:53.779 I/PROVA   (10565):       (1 volte)
+01-01 20:35:56.275 I/PROVA   (10565):    decoder tolto 0 in riproduzione: di nuovo visibile dopo altri 34 ms, luce 80.27719298245614 a 510666
+01-01 20:35:57.820 I/PROVA   (10565):    decoder tolto 1 in pausa: di nuovo visibile dopo altri 27 ms, luce 115.36023391812866 a 1000000
+01-01 20:35:59.377 I/PROVA   (10565):    decoder tolto 2 in riproduzione: di nuovo visibile dopo altri 51 ms, luce 73.27836257309941 a 479250
+01-01 20:36:01.060 I/PROVA   (10565):    decoder tolto 3 in pausa: di nuovo visibile dopo altri 53 ms, luce 46.59883040935672 a 1000000
+01-01 20:36:01.643 I/PROVA   (10565):    20:33:31.088 decoder OMX.android.goldfish.h264.decoder avc 1280×720
+01-01 20:36:01.643 I/PROVA   (10565):       (1 volte)
+01-01 20:36:01.643 I/PROVA   (10565):    20:33:45.403 decoder OMX.android.goldfish.h264.decoder avc 640×360
+01-01 20:36:01.643 I/PROVA   (10565):       (1 volte)
+01-01 20:36:01.643 I/PROVA   (10565):    20:33:49.175 decoder OMX.android.goldfish.h264.decoder avc 1280×720
+01-01 20:36:01.643 I/PROVA   (10565):       (1 volte)
+01-01 20:36:01.643 I/PROVA   (10565):    20:33:53.952 decoder OMX.android.goldfish.h264.decoder avc 640×360
+01-01 20:36:01.643 I/PROVA   (10565):       (4 volte)
+01-01 20:36:01.643 I/PROVA   (10565):    20:34:01.688 decoder OMX.android.goldfish.h264.decoder avc 1280×720
+01-01 20:36:01.643 I/PROVA   (10565):    20:34:01.760 decoder OMX.android.goldfish.h264.decoder avc 640×360
+01-01 20:36:01.643 I/PROVA   (10565):       (1 volte)
+01-01 20:36:01.643 I/PROVA   (10565):    20:34:13.231 decoder OMX.android.goldfish.h264.decoder avc 1280×720
+01-01 20:36:01.643 I/PROVA   (10565):    20:34:13.373 decoder OMX.android.goldfish.h264.decoder avc 640×360
+01-01 20:36:01.643 I/PROVA   (10565):       (4 volte)
+01-01 20:36:01.643 I/PROVA   (10565):    20:35:06.454 decoder OMX.android.goldfish.h264.decoder avc 1280×720
+01-01 20:36:01.643 I/PROVA   (10565):    20:35:06.754 decoder OMX.android.goldfish.h264.decoder avc 640×360
+01-01 20:36:01.643 I/PROVA   (10565):       (1 volte)
+01-01 20:36:01.643 I/PROVA   (10565):    20:35:11.050 decoder OMX.android.goldfish.h264.decoder avc 1280×720
+01-01 20:36:01.643 I/PROVA   (10565):    20:35:11.185 decoder OMX.android.goldfish.h264.decoder avc 640×360
+01-01 20:36:01.643 I/PROVA   (10565):       (1 volte)
+01-01 20:36:01.643 I/PROVA   (10565):    20:35:17.469 decoder OMX.android.goldfish.h264.decoder avc 1280×720
+01-01 20:36:01.643 I/PROVA   (10565):    20:35:17.624 decoder OMX.android.goldfish.h264.decoder avc 640×360
+01-01 20:36:01.643 I/PROVA   (10565):    20:35:17.843 decoder OMX.android.goldfish.h264.decoder avc 1280×720
+01-01 20:36:01.643 I/PROVA   (10565):       (1 volte)
+01-01 20:36:01.643 I/PROVA   (10565):    20:35:50.744 decodifica impostata: 0
+01-01 20:36:01.643 I/PROVA   (10565):    20:35:50.788 decoder OMX.android.goldfish.h264.decoder avc 1280×720
+01-01 20:36:01.643 I/PROVA   (10565):    20:35:52.001 OMX.android.goldfish.h264.decoder: Il decodificatore non risponde (avc 1280×720) | pts -1 pend -1 fineIn false fineOut false entrati 0 usciti 0 saltati 0
+01-01 20:36:01.643 I/PROVA   (10565):    20:35:52.002 il chip si blocca con video/avc: da ora decodifica sicura
+01-01 20:36:01.643 I/PROVA   (10565):    20:35:52.123 riprovo 1: ritardo.mp4
+01-01 20:36:01.643 I/PROVA   (10565):    20:35:52.139 decoder OMX.google.h264.decoder avc 1280×720
+01-01 20:36:01.643 I/PROVA   (10565):       (1 volte)
+01-01 20:36:01.643 I/PROVA   (10565):    20:35:53.780 decodifica impostata: 0
+01-01 20:36:01.643 I/PROVA   (10565):    20:35:53.807 decoder OMX.android.goldfish.h264.decoder avc 1280×720
+01-01 20:36:01.643 I/PROVA   (10565):    20:35:55.287 OMX.android.goldfish.h264.decoder: Decodifica interrotta | pts 1000000 pend 1 fineIn false fineOut false entrati 40 usciti 30 saltati 28
+01-01 20:36:01.643 I/PROVA   (10565):    20:35:55.288 il chip si blocca con video/avc: da ora decodifica sicura
+01-01 20:36:01.643 I/PROVA   (10565):    20:35:55.410 riprovo 1: ritardo.mp4
+01-01 20:36:01.643 I/PROVA   (10565):    20:35:55.426 decoder OMX.google.h264.decoder avc 1280×720
+01-01 20:36:01.643 I/PROVA   (10565):    20:35:56.868 OMX.google.h264.decoder: Decodifica interrotta | pts 1500000 pend 4 fineIn false fineOut false entrati 79 usciti 55 saltati 35
+01-01 20:36:01.643 I/PROVA   (10565):    20:35:56.989 riprovo 2: ritardo.mp4
+01-01 20:36:01.643 I/PROVA   (10565):    20:35:57.015 decoder OMX.android.goldfish.h264.decoder avc 1280×720
+01-01 20:36:01.643 I/PROVA   (10565):    20:35:58.353 OMX.android.goldfish.h264.decoder: Decodifica interrotta | pts 1500000 pend 2 fineIn false fineOut false entrati 54 usciti 45 saltati 42
+01-01 20:36:01.643 I/PROVA   (10565):    20:35:58.475 riprovo 3: ritardo.mp4
+01-01 20:36:01.643 I/PROVA   (10565):    20:35:58.493 decoder OMX.google.h264.decoder avc 1280×720
+01-01 20:36:01.643 I/PROVA   (10565):    20:35:59.986 OMX.google.h264.decoder: Decodifica interrotta | pts 1500000 pend 4 fineIn false fineOut false entrati 88 usciti 59 saltati 33
+01-01 20:36:01.643 I/PROVA   (10565):    20:35:59.994 video non visibile a 1000 ms
+01-01 20:36:01.643 I/PROVA   (10565):    20:36:00.817 riprovo 4: ritardo.mp4
+01-01 20:36:01.643 I/PROVA   (10565):    20:36:00.843 decoder OMX.android.goldfish.h264.decoder avc 1280×720
+01-01 20:36:02.884 I/PROVA   (10565): OK   dissolvenza, filigrana e guasto del decoder (42421 ms)
+01-01 20:36:13.691 I/PROVA   (10565): OK   formato visibile (10807 ms)
+01-01 20:36:14.069 I/PROVA   (10565):    In «pezzi.zip.002» non ci sono file «.media».
+01-01 20:36:14.268 I/PROVA   (10565):    prima Telecamera 2026-09-21 14.13.20.mp4 640x360 8400000 us audio true fps 14.0
+01-01 20:36:14.269 I/PROVA   (10565):    unite 11200000
+01-01 20:36:14.286 I/PROVA   (10565):    traccia video/avc pezzi 160 passo massimo 70000 fine 11130000
+01-01 20:36:14.323 I/PROVA   (10565):    traccia audio/mp4a-latm pezzi 523 passo massimo 21334 fine 11136000
+01-01 20:36:14.776 I/PROVA   (10565):    H.265 640x360 2800000
+01-01 20:36:32.814 I/PROVA   (10565): OK   telecamera .media (19122 ms)
+01-01 20:36:33.692 I/PROVA   (10565):    riparte dal 75%, 11200000 11200000, byte 533984 533852
+01-01 20:36:33.819 I/PROVA   (10565): OK   telecamera ripresa dopo uno spegnimento (1004 ms)
+01-01 20:36:36.587 D/AndroidRuntime(16356): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-01 20:36:36.588 I/AndroidRuntime(16356): Using default boot image
+01-01 20:36:36.588 I/AndroidRuntime(16356): Leaving lock profiling enabled
+01-01 20:36:36.648 D/AndroidRuntime(16356): Calling main entry com.android.commands.input.Input
+01-01 20:36:36.653 D/AndroidRuntime(16356): Shutting down VM
+01-01 20:36:40.210 D/AndroidRuntime(16387): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-01 20:36:40.211 I/AndroidRuntime(16387): Using default boot image
+01-01 20:36:40.211 I/AndroidRuntime(16387): Leaving lock profiling enabled
+01-01 20:36:40.271 D/AndroidRuntime(16387): Calling main entry com.android.commands.input.Input
+01-01 20:36:40.289 D/AndroidRuntime(16387): Shutting down VM
+01-01 20:36:44.600 I/PROVA   (10565): OK   telecamera a schermo spento (10778 ms)
+01-01 20:36:48.236 I/PROVA   (10565): OK   telecamera interrotta e ripresa dalla prima schermata (3636 ms)
+01-01 20:36:48.636 I/PROVA   (10565):    durata 7280000 anticipo 850000 peso 351466
+01-01 20:36:48.776 I/PROVA   (10565):    uscita 7280000 640x360 audio true
+01-01 20:36:48.799 I/PROVA   (10565):    fotogrammi 104 diversi 0
+01-01 20:36:48.908 I/PROVA   (10565):    a.mp4 da 2300000 a 2266866
+01-01 20:36:49.050 I/PROVA   (10565):    b.mp4 da 2300000 a 2266966
+01-01 20:36:49.098 I/PROVA   (10565):    originale 640x360 14.285714 fps 322227 -> 640x360 30 500000 video/avc
+01-01 20:36:58.972 I/PROVA   (10565): OK   senza ricompressione (10734 ms)
+01-01 20:37:13.457 I/PROVA   (10565): OK   montaggi riservati (14485 ms)
+01-01 20:37:13.569 I/PROVA   (10565):    pronto in 100 ms, durata 240000000 PcmLungo
+01-01 20:37:13.629 I/PROVA   (10565):    decoder c2.android.aac.decoder apre 9 avvia 7 legge 470 pezzi 41 ms, estrattore class android.media.MediaExtractor
+01-01 20:37:14.135 I/PROVA   (10565):    aperture [87, 132, 135, 149]
+01-01 20:37:21.236 I/PROVA   (10565):    campioni 11521023 11520001
+01-01 20:37:21.246 I/PROVA   (10565):    da 0 differenza 0.0 su 0.497222900390625
+01-01 20:37:21.248 I/PROVA   (10565):    da 100000 differenza 0.0 su 0.34808349609375
+01-01 20:37:21.249 I/PROVA   (10565):    da 10000 differenza 0.0 su 0.497222900390625
+01-01 20:37:21.351 I/PROVA   (10565):    da 191990 differenza 0.0 su 0.49273681640625
+01-01 20:37:21.447 I/PROVA   (10565):    da 470000 differenza 0.0 su 0.421234130859375
+01-01 20:37:21.448 I/PROVA   (10565):    da 479990 differenza 0.0 su 0.421234130859375
+01-01 20:37:21.540 I/PROVA   (10565):    da 5000000 differenza 0.0 su 0.422149658203125
+01-01 20:37:21.677 I/PROVA   (10565):    da 9580000 differenza 0.0 su 0.314788818359375
+01-01 20:37:21.743 I/PROVA   (10565):    da 11461023 differenza 0.0 su 0.44500732421875
+01-01 20:37:21.805 I/PROVA   (10565):    da 1234567 differenza 0.0 su 0.457000732421875
+01-01 20:37:21.900 I/PROVA   (10565):    onde riprese dal 49%
+01-01 20:37:26.199 I/PROVA   (10565):    si sente dopo 373 ms
+01-01 20:37:38.379 I/PROVA   (10565):    buchi in 9 secondi: 0
+01-01 20:37:38.381 I/PROVA   (10565):    livello in riproduzione 0.28219604
+01-01 20:37:39.728 I/PROVA   (10565): OK   audio dei video lunghi (26271 ms)
+01-01 20:37:42.166 I/PROVA   (10565):    eliminato prima: clip a 5000000, riga a 5000000
+01-01 20:37:44.625 I/PROVA   (10565): OK   tutto segue la clip (4896 ms)
+01-01 20:37:49.990 I/PROVA   (10565):    video 1138x640 su 1280x640
+01-01 20:37:57.825 I/PROVA   (10565):    misure 1138×640
+01-01 20:38:05.179 I/PROVA   (10565): OK   tutto schermo (20528 ms)
+01-01 20:38:05.194 I/PROVA   (10565):    s.mp4 640x360 nessuna
+01-01 20:38:10.206 I/PROVA   (10565):    Questo video è un po' più largo del 16:9: resterebbero due strisce nere.
+01-01 20:38:10.206 I/PROVA   (10565): Tocca 16:9 in alto per toglierle
+01-01 20:38:38.215 I/PROVA   (10565): OK   strisce nere (33035 ms)
+01-01 20:39:01.591 I/PROVA   (10565): OK   aspetto e verticale (23366 ms)
+01-01 20:39:14.062 I/PROVA   (10565):    ferma a 5572625 con passaggio 4000000
+01-01 20:39:17.794 I/PROVA   (10565):    striscia scorsa di 225
+01-01 20:39:29.654 I/PROVA   (10565):    tirata col dito a 1999999
+01-01 20:39:38.147 I/PROVA   (10565): OK   transizioni da trascinare (36555 ms)
+01-01 20:39:44.837 I/PROVA   (10565):    accorciata da 5000000 a 1323369
+01-01 20:39:47.449 I/PROVA   (10565):    scala 28.55875 largo 640 densita 2.625
+01-01 20:39:50.089 I/PROVA   (10565):    scorsa a 6323368
+01-01 20:39:55.879 I/PROVA   (10565): OK   gesti sulla linea del tempo (17689 ms)
+01-01 20:39:56.530 I/PROVA   (10565):    trovata V14 https://github.com/kenzobengy/PeppeCut/releases/download/V14/PeppeCut_V14.apk
+01-01 20:40:04.634 I/PROVA   (10565): OK   avviso di aggiornamento (8755 ms)
+01-01 20:40:08.231 I/PROVA   (10565):    Salvato nella galleria, cartella Movies/PeppeCut (0,2 MB) / null
+01-01 20:40:08.232 I/PROVA   (10565): OK   esportazione dal servizio (3598 ms)
+01-01 20:40:08.249 I/AndroidRuntime(10552): VM exiting with result code 0.

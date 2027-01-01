@@ -1,0 +1,185 @@
+01-01 20:30:24.681 I/ActivityManager(  496): Force stopping it.peppecut appid=10167 user=0: start instr
+01-01 20:30:24.692 I/ActivityManager(  496): Start proc 3375:it.peppecut/u0a167 for added application it.peppecut
+01-01 20:33:23.487 I/ActivityManager(  496): Force stopping it.peppecut appid=10167 user=0: finished inst
+01-01 20:33:23.488 I/ActivityManager(  496): Killing 3375:it.peppecut/u0a167 (adj 0): stop it.peppecut due to finished inst
+01-01 20:33:28.197 I/ActivityManager(  496): Force stopping it.peppecut appid=10167 user=0: start instr
+01-01 20:33:28.204 I/ActivityManager(  496): Start proc 10565:it.peppecut/u0a167 for added application it.peppecut
+01-01 20:36:48.650 D/MPEG4Writer(10565): PreAllocation enabled
+01-01 20:36:48.676 D/MPEG4Writer(10565): fpathconf _PC_FILESIZEBITS:64
+01-01 20:36:48.676 D/MPEG4Writer(10565): File size limit set to 4503599627370495 bytes implicitly
+01-01 20:36:48.677 D/MPEG4Writer(10565): MP4WtrCtrlHlpLooper Started
+01-01 20:36:48.677 I/MPEG4Writer(10565): limits: 4503599627370495/0 bytes/us, bit rate: -1 bps and the estimated moov size 3192 bytes
+01-01 20:36:48.677 D/MPEG4Writer(10565): kWhatNoIOErrorSoFar
+01-01 20:36:48.683 I/MPEG4Writer(10565): setStartTimestampUs: 0
+01-01 20:36:48.683 I/MPEG4Writer(10565): Earliest track starting time: 0
+01-01 20:36:48.683 I/MPEG4Writer(10565): setStartTimestampUs: 0
+01-01 20:36:48.768 D/MPEG4Writer(10565): reset()
+01-01 20:36:48.768 D/MPEG4Writer(10565): Video track stopping. Stop source
+01-01 20:36:48.768 D/MPEG4Writer(10565): Video track source stopping
+01-01 20:36:48.768 D/MPEG4Writer(10565): Video track source stopped
+01-01 20:36:48.768 I/MPEG4Writer(10565): Received total/0-length (104/0) buffers and encoded 104 frames. - Video
+01-01 20:36:48.768 D/MPEG4Writer(10565): Video track stopped. Status:0. Stop source
+01-01 20:36:48.768 D/MPEG4Writer(10565): Audio track stopping. Stop source
+01-01 20:36:48.768 D/MPEG4Writer(10565): Audio track source stopping
+01-01 20:36:48.768 D/MPEG4Writer(10565): Audio track source stopped
+01-01 20:36:48.768 I/MPEG4Writer(10565): Received total/0-length (341/0) buffers and encoded 341 frames. - Audio
+01-01 20:36:48.768 I/MPEG4Writer(10565): Audio track drift time: 0 us
+01-01 20:36:48.769 D/MPEG4Writer(10565): Audio track stopped. Status:0. Stop source
+01-01 20:36:48.769 D/MPEG4Writer(10565): Duration from tracks range is [7263999, 7280000] us
+01-01 20:36:48.769 D/MPEG4Writer(10565): 0 chunks are written in the last batch
+01-01 20:36:48.769 D/MPEG4Writer(10565): WriterThread stopped. Status:0
+01-01 20:36:48.769 I/MPEG4Writer(10565): Adjust the moov start time from 0 us -> 0 us
+01-01 20:36:48.769 I/MPEG4Writer(10565): The mp4 file will not be streamable.
+01-01 20:36:48.769 I/MPEG4Writer(10565): MOOV atom was written to the file
+01-01 20:36:48.769 D/MPEG4Writer(10565): release()
+01-01 20:36:48.769 D/MPEG4Writer(10565): ftruncate mPreAllocateFileEndOffset:355271 mOffset:352893 mMdatEndOffset:349699 diff:2378
+01-01 20:36:48.771 D/MPEG4Writer(10565): MP4WtrCtrlHlpLooper stopped
+01-01 20:36:48.771 D/MPEG4Writer(10565): Top 5 write durations(microseconds): #1:8 #2:10 #3:16 #4:22 #5:27
+01-01 20:36:48.771 D/MPEG4Writer(10565): reset()
+01-01 20:36:48.771 D/MPEG4Writer(10565): Video track stopping. Stop source
+01-01 20:36:48.771 E/MPEG4Writer(10565): Stop() called but track is not started or stopped
+01-01 20:36:48.771 D/MPEG4Writer(10565): Audio track stopping. Stop source
+01-01 20:36:48.771 E/MPEG4Writer(10565): Stop() called but track is not started or stopped
+01-01 20:36:48.852 D/MPEG4Writer(10565): PreAllocation enabled
+01-01 20:36:48.866 D/MPEG4Writer(10565): fpathconf _PC_FILESIZEBITS:64
+01-01 20:36:48.866 D/MPEG4Writer(10565): File size limit set to 4503599627370495 bytes implicitly
+01-01 20:36:48.866 D/MPEG4Writer(10565): MP4WtrCtrlHlpLooper Started
+01-01 20:36:48.866 I/MPEG4Writer(10565): limits: 4503599627370495/0 bytes/us, bit rate: -1 bps and the estimated moov size 3192 bytes
+01-01 20:36:48.866 D/MPEG4Writer(10565): kWhatNoIOErrorSoFar
+01-01 20:36:48.873 I/MPEG4Writer(10565): setStartTimestampUs: 0
+01-01 20:36:48.873 I/MPEG4Writer(10565): Earliest track starting time: 0
+01-01 20:36:48.874 I/MPEG4Writer(10565): setStartTimestampUs: 0
+01-01 20:36:48.900 D/MPEG4Writer(10565): reset()
+01-01 20:36:48.900 D/MPEG4Writer(10565): Video track stopping. Stop source
+01-01 20:36:48.900 D/MPEG4Writer(10565): Video track source stopping
+01-01 20:36:48.900 D/MPEG4Writer(10565): Video track source stopped
+01-01 20:36:48.901 I/MPEG4Writer(10565): Received total/0-length (69/0) buffers and encoded 69 frames. - Video
+01-01 20:36:48.901 D/MPEG4Writer(10565): Video track stopped. Status:0. Stop source
+01-01 20:36:48.901 I/MPEG4Writer(10565): Received total/0-length (100/0) buffers and encoded 100 frames. - Audio
+01-01 20:36:48.901 I/MPEG4Writer(10565): Audio track drift time: 0 us
+01-01 20:36:48.901 D/MPEG4Writer(10565): Audio track stopping. Stop source
+01-01 20:36:48.901 D/MPEG4Writer(10565): Audio track source stopping
+01-01 20:36:48.901 D/MPEG4Writer(10565): Audio track source stopped
+01-01 20:36:48.901 D/MPEG4Writer(10565): Audio track stopped. Status:0. Stop source
+01-01 20:36:48.901 D/MPEG4Writer(10565): Duration from tracks range is [2266866, 2321995] us
+01-01 20:36:48.901 D/MPEG4Writer(10565): 0 chunks are written in the last batch
+01-01 20:36:48.901 D/MPEG4Writer(10565): WriterThread stopped. Status:0
+01-01 20:36:48.901 I/MPEG4Writer(10565): Adjust the moov start time from 0 us -> -66766 us
+01-01 20:36:48.901 I/MPEG4Writer(10565): MOOV atom was written to the file
+01-01 20:36:48.901 D/MPEG4Writer(10565): release()
+01-01 20:36:48.901 D/MPEG4Writer(10565): ftruncate mPreAllocateFileEndOffset:119113 mOffset:2935 mMdatEndOffset:114889 diff:4224
+01-01 20:36:48.902 D/MPEG4Writer(10565): MP4WtrCtrlHlpLooper stopped
+01-01 20:36:48.902 D/MPEG4Writer(10565): Top 5 write durations(microseconds): #1:44 #2:52 #3:65 #4:78 #5:88
+01-01 20:36:48.902 D/MPEG4Writer(10565): reset()
+01-01 20:36:48.902 D/MPEG4Writer(10565): Video track stopping. Stop source
+01-01 20:36:48.902 E/MPEG4Writer(10565): Stop() called but track is not started or stopped
+01-01 20:36:48.902 D/MPEG4Writer(10565): Audio track stopping. Stop source
+01-01 20:36:48.902 E/MPEG4Writer(10565): Stop() called but track is not started or stopped
+01-01 20:36:48.996 D/MPEG4Writer(10565): PreAllocation enabled
+01-01 20:36:49.009 D/MPEG4Writer(10565): fpathconf _PC_FILESIZEBITS:64
+01-01 20:36:49.009 D/MPEG4Writer(10565): File size limit set to 4503599627370495 bytes implicitly
+01-01 20:36:49.009 D/MPEG4Writer(10565): MP4WtrCtrlHlpLooper Started
+01-01 20:36:49.009 I/MPEG4Writer(10565): limits: 4503599627370495/0 bytes/us, bit rate: -1 bps and the estimated moov size 3192 bytes
+01-01 20:36:49.009 D/MPEG4Writer(10565): kWhatNoIOErrorSoFar
+01-01 20:36:49.017 I/MPEG4Writer(10565): setStartTimestampUs: 0
+01-01 20:36:49.017 I/MPEG4Writer(10565): Earliest track starting time: 0
+01-01 20:36:49.017 I/MPEG4Writer(10565): setStartTimestampUs: 0
+01-01 20:36:49.042 D/MPEG4Writer(10565): reset()
+01-01 20:36:49.042 D/MPEG4Writer(10565): Video track stopping. Stop source
+01-01 20:36:49.042 D/MPEG4Writer(10565): Video track source stopping
+01-01 20:36:49.042 D/MPEG4Writer(10565): Video track source stopped
+01-01 20:36:49.042 I/MPEG4Writer(10565): Received total/0-length (69/0) buffers and encoded 69 frames. - Video
+01-01 20:36:49.042 I/MPEG4Writer(10565): Received total/0-length (108/0) buffers and encoded 108 frames. - Audio
+01-01 20:36:49.042 I/MPEG4Writer(10565): Audio track drift time: 0 us
+01-01 20:36:49.043 D/MPEG4Writer(10565): Video track stopped. Status:0. Stop source
+01-01 20:36:49.043 D/MPEG4Writer(10565): Audio track stopping. Stop source
+01-01 20:36:49.043 D/MPEG4Writer(10565): Audio track source stopping
+01-01 20:36:49.043 D/MPEG4Writer(10565): Audio track source stopped
+01-01 20:36:49.043 D/MPEG4Writer(10565): Audio track stopped. Status:0. Stop source
+01-01 20:36:49.043 D/MPEG4Writer(10565): Duration from tracks range is [2266966, 2303999] us
+01-01 20:36:49.043 D/MPEG4Writer(10565): 0 chunks are written in the last batch
+01-01 20:36:49.043 D/MPEG4Writer(10565): WriterThread stopped. Status:0
+01-01 20:36:49.043 I/MPEG4Writer(10565): Adjust the moov start time from 0 us -> -66767 us
+01-01 20:36:49.043 I/MPEG4Writer(10565): MOOV atom was written to the file
+01-01 20:36:49.043 D/MPEG4Writer(10565): release()
+01-01 20:36:49.043 D/MPEG4Writer(10565): ftruncate mPreAllocateFileEndOffset:170446 mOffset:3025 mMdatEndOffset:166102 diff:4344
+01-01 20:36:49.044 D/MPEG4Writer(10565): MP4WtrCtrlHlpLooper stopped
+01-01 20:36:49.044 D/MPEG4Writer(10565): Top 5 write durations(microseconds): #1:8 #2:11 #3:11 #4:13 #5:58
+01-01 20:36:49.044 D/MPEG4Writer(10565): reset()
+01-01 20:36:49.044 D/MPEG4Writer(10565): Video track stopping. Stop source
+01-01 20:36:49.044 E/MPEG4Writer(10565): Stop() called but track is not started or stopped
+01-01 20:36:49.044 D/MPEG4Writer(10565): Audio track stopping. Stop source
+01-01 20:36:49.044 E/MPEG4Writer(10565): Stop() called but track is not started or stopped
+01-01 20:36:49.110 D/MPEG4Writer(10565): PreAllocation enabled
+01-01 20:36:50.593 D/MPEG4Writer(10565): fpathconf _PC_FILESIZEBITS:64
+01-01 20:36:50.594 D/MPEG4Writer(10565): File size limit set to 4503599627370495 bytes implicitly
+01-01 20:36:50.594 D/MPEG4Writer(10565): MP4WtrCtrlHlpLooper Started
+01-01 20:36:50.594 I/MPEG4Writer(10565): limits: 4503599627370495/0 bytes/us, bit rate: -1 bps and the estimated moov size 3192 bytes
+01-01 20:36:50.595 D/MPEG4Writer(10565): kWhatNoIOErrorSoFar
+01-01 20:36:50.596 I/MPEG4Writer(10565): setStartTimestampUs: 0
+01-01 20:36:50.596 I/MPEG4Writer(10565): Earliest track starting time: 0
+01-01 20:36:50.616 I/MPEG4Writer(10565): setStartTimestampUs: 0
+01-01 20:36:53.872 I/MPEG4Writer(10565): Received total/0-length (300/0) buffers and encoded 300 frames. - Audio
+01-01 20:36:53.872 I/MPEG4Writer(10565): Audio track drift time: 0 us
+01-01 20:36:53.872 I/MPEG4Writer(10565): Received total/0-length (192/0) buffers and encoded 192 frames. - Video
+01-01 20:36:53.872 D/MPEG4Writer(10565): reset()
+01-01 20:36:53.872 D/MPEG4Writer(10565): Audio track stopping. Stop source
+01-01 20:36:53.872 D/MPEG4Writer(10565): Audio track source stopping
+01-01 20:36:53.872 D/MPEG4Writer(10565): Audio track source stopped
+01-01 20:36:53.872 D/MPEG4Writer(10565): Audio track stopped. Status:0. Stop source
+01-01 20:36:53.872 D/MPEG4Writer(10565): Video track stopping. Stop source
+01-01 20:36:53.872 D/MPEG4Writer(10565): Video track source stopping
+01-01 20:36:53.872 D/MPEG4Writer(10565): Video track source stopped
+01-01 20:36:53.872 D/MPEG4Writer(10565): Video track stopped. Status:0. Stop source
+01-01 20:36:53.872 D/MPEG4Writer(10565): Duration from tracks range is [6399999, 6399999] us
+01-01 20:36:53.872 D/MPEG4Writer(10565): 0 chunks are written in the last batch
+01-01 20:36:53.873 D/MPEG4Writer(10565): WriterThread stopped. Status:0
+01-01 20:36:53.873 I/MPEG4Writer(10565): Adjust the moov start time from 0 us -> 0 us
+01-01 20:36:53.873 I/MPEG4Writer(10565): The mp4 file will not be streamable.
+01-01 20:36:53.873 I/MPEG4Writer(10565): MOOV atom was written to the file
+01-01 20:36:53.873 D/MPEG4Writer(10565): release()
+01-01 20:36:53.873 D/MPEG4Writer(10565): ftruncate mPreAllocateFileEndOffset:507792 mOffset:506790 mMdatEndOffset:503452 diff:1002
+01-01 20:36:53.875 D/MPEG4Writer(10565): MP4WtrCtrlHlpLooper stopped
+01-01 20:36:53.875 D/MPEG4Writer(10565): Top 5 write durations(microseconds): #1:28 #2:28 #3:47 #4:50 #5:67
+01-01 20:36:53.875 D/MPEG4Writer(10565): reset()
+01-01 20:36:53.875 D/MPEG4Writer(10565): Audio track stopping. Stop source
+01-01 20:36:53.875 E/MPEG4Writer(10565): Stop() called but track is not started or stopped
+01-01 20:36:53.875 D/MPEG4Writer(10565): Video track stopping. Stop source
+01-01 20:36:53.875 E/MPEG4Writer(10565): Stop() called but track is not started or stopped
+01-01 20:40:04.828 D/MPEG4Writer(10565): PreAllocation enabled
+01-01 20:40:06.610 D/MPEG4Writer(10565): fpathconf _PC_FILESIZEBITS:64
+01-01 20:40:06.610 D/MPEG4Writer(10565): File size limit set to 4503599627370495 bytes implicitly
+01-01 20:40:06.610 D/MPEG4Writer(10565): MP4WtrCtrlHlpLooper Started
+01-01 20:40:06.610 I/MPEG4Writer(10565): limits: 4503599627370495/0 bytes/us, bit rate: -1 bps and the estimated moov size 3192 bytes
+01-01 20:40:06.614 D/MPEG4Writer(10565): kWhatNoIOErrorSoFar
+01-01 20:40:06.615 I/MPEG4Writer(10565): setStartTimestampUs: 0
+01-01 20:40:06.615 I/MPEG4Writer(10565): Earliest track starting time: 0
+01-01 20:40:06.636 I/MPEG4Writer(10565): setStartTimestampUs: 0
+01-01 20:40:08.113 I/MPEG4Writer(10565): Received total/0-length (45/0) buffers and encoded 45 frames. - Video
+01-01 20:40:08.113 I/MPEG4Writer(10565): Received total/0-length (70/0) buffers and encoded 70 frames. - Audio
+01-01 20:40:08.113 I/MPEG4Writer(10565): Audio track drift time: 0 us
+01-01 20:40:08.113 D/MPEG4Writer(10565): reset()
+01-01 20:40:08.113 D/MPEG4Writer(10565): Audio track stopping. Stop source
+01-01 20:40:08.113 D/MPEG4Writer(10565): Audio track source stopping
+01-01 20:40:08.113 D/MPEG4Writer(10565): Audio track source stopped
+01-01 20:40:08.113 D/MPEG4Writer(10565): Audio track stopped. Status:0. Stop source
+01-01 20:40:08.113 D/MPEG4Writer(10565): Video track stopping. Stop source
+01-01 20:40:08.113 D/MPEG4Writer(10565): Video track source stopping
+01-01 20:40:08.113 D/MPEG4Writer(10565): Video track source stopped
+01-01 20:40:08.113 D/MPEG4Writer(10565): Video track stopped. Status:0. Stop source
+01-01 20:40:08.113 D/MPEG4Writer(10565): Duration from tracks range is [1493332, 1499999] us
+01-01 20:40:08.114 D/MPEG4Writer(10565): 1 chunks are written in the last batch
+01-01 20:40:08.114 D/MPEG4Writer(10565): WriterThread stopped. Status:0
+01-01 20:40:08.114 I/MPEG4Writer(10565): Adjust the moov start time from 0 us -> 0 us
+01-01 20:40:08.114 I/MPEG4Writer(10565): MOOV atom was written to the file
+01-01 20:40:08.114 D/MPEG4Writer(10565): release()
+01-01 20:40:08.114 D/MPEG4Writer(10565): ftruncate mPreAllocateFileEndOffset:224108 mOffset:1758 mMdatEndOffset:221380 diff:2728
+01-01 20:40:08.115 D/MPEG4Writer(10565): MP4WtrCtrlHlpLooper stopped
+01-01 20:40:08.115 D/MPEG4Writer(10565): Top 5 write durations(microseconds): #1:12 #2:13 #3:13 #4:14 #5:48
+01-01 20:40:08.115 D/MPEG4Writer(10565): reset()
+01-01 20:40:08.115 D/MPEG4Writer(10565): Audio track stopping. Stop source
+01-01 20:40:08.115 E/MPEG4Writer(10565): Stop() called but track is not started or stopped
+01-01 20:40:08.115 D/MPEG4Writer(10565): Video track stopping. Stop source
+01-01 20:40:08.115 E/MPEG4Writer(10565): Stop() called but track is not started or stopped
+01-01 20:40:08.246 I/ActivityManager(  496): Force stopping it.peppecut appid=10167 user=0: finished inst
+01-01 20:40:08.246 I/ActivityManager(  496): Killing 10565:it.peppecut/u0a167 (adj 0): stop it.peppecut due to finished inst
