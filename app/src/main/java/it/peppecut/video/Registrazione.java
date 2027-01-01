@@ -56,6 +56,8 @@ public class Registrazione {
             for(Ripresa k:r){ Registrazione u=k.file.get(k.file.size()-1); long g=x.inizio-u.fine; if(g>1000||-g>1000+(u.fine-k.inizio())/40||x.inizio<=u.inizio||!stessa(x,u)) continue; if(Math.abs(g-70)<m){ m=Math.abs(g-70); q=k; } } // con due telecamere accese insieme, ogni file segue la sua
             if(q==null) r.add(q=new Ripresa()); else { Registrazione u=q.file.get(q.file.size()-1); x.sposta=u.sposta+(u.fine>=x.inizio?u.fine+70-x.inizio:0); } q.file.add(x); } return r; }
     private static boolean stessa(Registrazione a,Registrazione b){ return Arrays.equals(a.csd0,b.csd0)&&Arrays.equals(a.csd1,b.csd1); }
+    /** Un blocco unico, in ordine di orario; con telecamere dal video diverso, un blocco per ciascuna. */
+    public static List<List<Ripresa>> blocchi(List<Ripresa> r){ List<List<Ripresa>> g=new ArrayList<>(); for(Ripresa x:r){ List<Ripresa> q=null; for(List<Ripresa> k:g) if(stessa(k.get(0).file.get(0),x.file.get(0))) q=k; if(q==null) g.add(q=new ArrayList<>()); q.add(x); } return g; }
     public static boolean unibili(List<Ripresa> r){ for(Ripresa x:r) if(!Arrays.equals(x.file.get(0).csd0,r.get(0).file.get(0).csd0)||!Arrays.equals(x.file.get(0).csd1,r.get(0).file.get(0).csd1)) return false; return true; }
 
     // ---- audio ----

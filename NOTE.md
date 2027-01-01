@@ -1,6 +1,6 @@
 **Novità V13**
 - Importa i file .media delle telecamere di sicurezza Tuya: velocità giusta, audio compreso, immagini identiche agli originali
-- I file si mettono in ordine da soli con l'ora registrata; se manca del tempo l'app lo dice e scegli tu come unirli
+- I file si mettono in ordine da soli con l'ora registrata; diventano un'unica clip, anche cento alla volta, e poi tagli tu
 - Salva subito in MP4, senza passare dal montaggio
 
 Montaggio video per telefono e tablet Android (da Android 10).
