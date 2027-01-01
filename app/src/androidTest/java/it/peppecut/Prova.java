@@ -23,7 +23,7 @@ public class Prova extends Instrumentation {
     private void d(String s){ log.append(s).append('\n'); android.util.Log.i("PROVA",s); try(FileWriter w=new FileWriter(new File(out,"esito_"+solo+".txt"))){ w.write(log.toString()); }catch(IOException ignored){} }
     interface T { void r() throws Throwable; }
     private void premi(Activity a,String t) throws Exception { ArrayList<android.view.View> v=new ArrayList<>(); a.getWindow().getDecorView().findViewsWithText(v,t,android.view.View.FIND_VIEWS_WITH_TEXT); ver(v.size()==1,"pulsante «"+t+"»: "+v.size()); runOnMainSync(()->v.get(0).performClick()); Thread.sleep(300); }
-    private void t(String n,T r){ long a=SystemClock.elapsedRealtime(); try{ r.r(); d("OK   "+n+" ("+(SystemClock.elapsedRealtime()-a)+" ms)"); }catch(Throwable e){ falliti++; StringWriter w=new StringWriter(); e.printStackTrace(new PrintWriter(w)); d("ERRORE "+n+": "+w); } }
+    private void t(String n,T r){ if(solo.equals("nuove")&&!n.startsWith("telecamera")&&!n.startsWith("senza")&&!n.startsWith("montaggi")) return; long a=SystemClock.elapsedRealtime(); try{ r.r(); d("OK   "+n+" ("+(SystemClock.elapsedRealtime()-a)+" ms)"); }catch(Throwable e){ falliti++; StringWriter w=new StringWriter(); e.printStackTrace(new PrintWriter(w)); d("ERRORE "+n+": "+w); } }
     private void ver(boolean b,String s){ if(!b) throw new AssertionError(s); }
     private Uri file(String n) throws IOException { File f=new File(c.getFilesDir(),n); if(!f.exists()) try(InputStream i=getContext().getAssets().open(n);OutputStream o=new FileOutputStream(f)){ byte[] b=new byte[65536]; int k; while((k=i.read(b))>0) o.write(b,0,k); } return Uri.fromFile(f); }
     private Clip clip(String n) throws Exception { return Media.leggi(c,file(n),n.endsWith("mp3")); }
