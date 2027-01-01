@@ -15,6 +15,12 @@ public class Pcm {
             try(FileOutputStream o=new FileOutputStream(p)){ o.write(q); } }
         picchi=q;
     }
+    /** Per chi legge il file a pezzi. */
+    protected Pcm(long frames,byte[] picchi){ this.frames=frames; this.picchi=picchi; b=null; }
+    /** Vero nel filo che suona: meglio un attimo di silenzio che fermarsi ad aspettare. */
+    public static final ThreadLocal<Boolean> SUBITO=ThreadLocal.withInitial(()->false);
+    /** Perché un pezzo di audio non si è potuto leggere. */ public static volatile String guasto;
+    /** Prepara l'audio da pos in poi; vero se c'è già. */ public boolean scalda(long pos,long n){ return true; }
     private final ThreadLocal<short[]> tmp=ThreadLocal.withInitial(()->new short[8192]);
     /** Legge n campioni stereo da pos (fuori dal file: silenzio). */
     public void read(long pos,float[] l,float[] r,int o,int n){

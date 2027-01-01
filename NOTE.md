@@ -3,6 +3,7 @@
 - Salti di 10 secondi avanti e indietro, barra per spostarsi e comandi che spariscono da soli
 - Qualità dell'anteprima anche a tutto schermo, con la risoluzione; in pausa l'immagine è sempre alla qualità piena
 - Uscendo si torna al montaggio nel punto in cui ti sei fermato
+- Video lunghi: l'audio si sente subito, senza aspettare la preparazione e senza occupare spazio; le onde si disegnano un po' alla volta
 
 Montaggio video per telefono e tablet Android (da Android 10).
 

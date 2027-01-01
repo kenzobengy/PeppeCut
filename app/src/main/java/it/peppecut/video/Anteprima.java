@@ -20,7 +20,7 @@ public class Anteprima implements SurfaceHolder.Callback {
     private void err(String s){ if(s!=null&&!s.equals(ultimoErr)){ ultimoErr=s; ui.post(()->asc.errore(s)); } }
     public void setProject(Project q){ Project c=q.copia(); p=c; synchronized(mixer){ mixer.setProject(c); } aggiorna(); }
     public long posizione(){ return pos; } public boolean suona(){ return suona; }
-    public void vai(long us){ boolean s=suona; if(s) ferma(); Project q=p; long d=q==null?0:q.durata(); pos=Math.max(0,Math.min(Math.max(0,d-1),us)); aggiorna(); ui.post(()->asc.tempo(pos)); if(s) parti(); }
+    public void vai(long us){ boolean s=suona; if(s) ferma(); Project q=p; long d=q==null?0:q.durata(); pos=Math.max(0,Math.min(Math.max(0,d-1),us)); synchronized(mixer){ mixer.scalda(pos*48/1000,48_000); } aggiorna(); ui.post(()->asc.tempo(pos)); if(s) parti(); }
     public void parti(){ Project q=p; if(suona||q==null||q.durata()<=0) return; if(pos>=q.durata()-50_000) pos=0; suona=true; suono=new Suono(pos); suono.start(); asc.stato(true); gl.post(giro); }
     public void ferma(){ if(!suona) return; suona=false; Suono s=suono; if(s!=null){ pos=Math.min(s.ora(),Math.max(0,p.durata()-1)); s.stop=true; try{ s.join(400); }catch(InterruptedException ignored){} } asc.stato(false); aggiorna(); }
     public void aggiorna(){ synchronized(this){ if(inCoda) return; inCoda=true; } gl.post(()->{ synchronized(this){ inCoda=false; } if(!suona) disegna(); }); }
@@ -55,10 +55,10 @@ public class Anteprima implements SurfaceHolder.Callback {
         Suono(long us){ super("suono"); da=us; }
         long ora(){ AudioTrack a=at; if(a==null||avvio==0) return da; long f; try{ if(a.getTimestamp(ts)&&ts.framePosition>0) f=ts.framePosition+(System.nanoTime()-ts.nanoTime)*48/1_000_000; else f=Math.max(0,(a.getPlaybackHeadPosition()&0xffffffffL)-2000); }catch(IllegalStateException e){ return pos; } long t=da+f*1000/48; return Math.max(da,t); }
         public void run(){
-            android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_URGENT_AUDIO); final int N=1024; AudioTrack a=null;
+            android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_URGENT_AUDIO); final int N=1024; it.peppecut.audio.Pcm.SUBITO.set(true); for(int i=0;i<100&&!stop;i++){ boolean c; synchronized(mixer){ c=mixer.scalda(da*48/1000,48_000); } if(c) break; SystemClock.sleep(10); } AudioTrack a=null;
             try{ int min=AudioTrack.getMinBufferSize(48000,AudioFormat.CHANNEL_OUT_STEREO,AudioFormat.ENCODING_PCM_FLOAT); a=new AudioTrack.Builder().setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MOVIE).build()).setAudioFormat(new AudioFormat.Builder().setSampleRate(48000).setChannelMask(AudioFormat.CHANNEL_OUT_STEREO).setEncoding(AudioFormat.ENCODING_PCM_FLOAT).build()).setBufferSizeInBytes(Math.max(min*2,N*8*4)).build();
                 float[] l=new float[N],r=new float[N],b=new float[N*2]; long s=da*48/1000; at=a; boolean via=false; int scritti=0;
-                while(!stop){ synchronized(mixer){ mixer.render(s,l,r,N); } s+=N; for(int i=0;i<N;i++){ b[i*2]=l[i]; b[i*2+1]=r[i]; } if(!via&&++scritti>=3){ a.play(); avvio=1; via=true; } if(a.write(b,0,b.length,AudioTrack.WRITE_BLOCKING)<0) break; }
+                while(!stop){ synchronized(mixer){ mixer.render(s,l,r,N); } s+=N; if((s/N&15)==0) synchronized(mixer){ mixer.scalda(s,4*48_000); } for(int i=0;i<N;i++){ b[i*2]=l[i]; b[i*2+1]=r[i]; } if(!via&&++scritti>=3){ a.play(); avvio=1; via=true; } if(a.write(b,0,b.length,AudioTrack.WRITE_BLOCKING)<0) break; }
             }catch(RuntimeException e){ err("Audio: "+e.getMessage()); } finally { if(a!=null){ try{ a.pause(); a.flush(); }catch(IllegalStateException ignored){} AudioTrack z=a; gl.post(z::release); } }
         }
     }

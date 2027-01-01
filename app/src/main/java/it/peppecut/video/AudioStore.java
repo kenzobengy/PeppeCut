@@ -15,7 +15,11 @@ public class AudioStore implements Mixer.Fonte {
     private static AudioStore I; public static synchronized AudioStore get(Context c){ if(I==null) I=new AudioStore(c.getApplicationContext()); return I; }
     private final Context ctx; private final Map<String,Pcm> ok=new ConcurrentHashMap<>(); private final Map<String,Future<?>> corso=new ConcurrentHashMap<>(); private final Map<String,String> err=new ConcurrentHashMap<>(); public final Map<String,Integer> progresso=new ConcurrentHashMap<>();
     private final ExecutorService ex=Executors.newFixedThreadPool(2,r->{ Thread t=new Thread(r,"audio-store"); t.setDaemon(true); return t; }); private final List<Runnable> ascolti=new CopyOnWriteArrayList<>();
-    private AudioStore(Context c){ ctx=c; }
+    private final ExecutorService exOnde=Executors.newSingleThreadExecutor(r->{ Thread t=new Thread(r,"audio-onde"); t.setDaemon(true); return t; }); private final List<Runnable> onde=new CopyOnWriteArrayList<>();
+    private AudioStore(Context c){ ctx=c; File[] f=cartella(c).listFiles(); if(f!=null) for(File x:f) if(x.getName().endsWith(".tmp")) x.delete(); }
+    /** Chiamato, fuori dal filo dell'interfaccia, quando c'è un altro pezzo di onde da mostrare. */ public void ascoltaOnde(Runnable r){ onde.add(r); } public void nonAscoltareOnde(Runnable r){ onde.remove(r); }
+    /** Da quanto in su un file si legge a pezzi invece di prepararlo tutto. */ public static long LUNGO=180_000_000L;
+    /** Lascia i decodificatori quando l'app non è davanti. */ public void riposa(){ for(Pcm p:ok.values()) if(p instanceof PcmLungo) ((PcmLungo)p).riposa(); }
     public static File cartella(Context c){ File f=new File(c.getCacheDir(),"audio"); f.mkdirs(); return f; }
     public void ascolta(Runnable r){ ascolti.add(r); } public void nonAscoltare(Runnable r){ ascolti.remove(r); }
     public Pcm pcm(String u){ return ok.get(u); } public String errore(String u){ return err.get(u); }
@@ -23,11 +27,13 @@ public class AudioStore implements Mixer.Fonte {
 
     public synchronized Future<?> prepara(String uri){
         Future<?> f=corso.get(uri); if(f!=null||ok.containsKey(uri)) return f; err.remove(uri);
-        f=ex.submit(()->{ try{ File o=new File(cartella(ctx),Media.chiave(uri)+".pcm"); if(!o.exists()) decodifica(uri,o); ok.put(uri,new Pcm(o)); }catch(Throwable e){ err.put(uri,e.getMessage()==null?e.toString():e.getMessage()); } finally { progresso.remove(uri); corso.remove(uri); for(Runnable r:ascolti) r.run(); } });
+        f=ex.submit(()->{ try{ File o=new File(cartella(ctx),Media.chiave(uri)+".pcm"); if(!o.exists()){ PcmLungo l=lungo(uri); if(l!=null){ ok.put(uri,l); exOnde.submit(()->l.disegnaOnde(()->{ for(Runnable r:onde) r.run(); })); return; } decodifica(uri,o); } ok.put(uri,new Pcm(o)); }catch(Throwable e){ err.put(uri,e.getMessage()==null?e.toString():e.getMessage()); } finally { progresso.remove(uri); corso.remove(uri); for(Runnable r:ascolti) r.run(); } });
         if(!f.isDone()) corso.put(uri,f); if(f.isDone()) corso.remove(uri); return f;
     }
     public void prepara(Project p){ for(Traccia t:p.tracce) for(Clip c:t.clip) if(c.haAudio&&c.tipo!=Clip.IMMAGINE) prepara(c.uri); }
     public boolean tuttoPronto(Project p){ for(Traccia t:p.tracce) for(Clip c:t.clip) if(c.haAudio&&c.tipo!=Clip.IMMAGINE&&!ok.containsKey(c.uri)&&!err.containsKey(c.uri)) return false; return true; }
+
+    private PcmLungo lungo(String uri){ long d=0; MediaExtractor x=new MediaExtractor(); try{ x.setDataSource(ctx,Uri.parse(uri),null); for(int i=0;i<x.getTrackCount();i++){ MediaFormat f=x.getTrackFormat(i); if(f.getString(MediaFormat.KEY_MIME).startsWith("audio/")){ if(f.containsKey(MediaFormat.KEY_DURATION)) d=f.getLong(MediaFormat.KEY_DURATION); break; } } }catch(Exception e){ return null; } finally { x.release(); } if(d<LUNGO) return null; try{ return new PcmLungo(ctx,uri,d,new File(cartella(ctx),Media.chiave(uri)+".onde")); }catch(Exception e){ it.peppecut.Diario.scrivi("audio lungo preparato per intero: "+e); return null; } }
 
     private void decodifica(String uri,File out) throws Exception {
         MediaExtractor x=new MediaExtractor(); MediaCodec mc=null; File tmp=new File(out.getPath()+".tmp"); Scrittore w=null;

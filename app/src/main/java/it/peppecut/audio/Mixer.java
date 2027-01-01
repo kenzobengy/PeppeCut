@@ -32,6 +32,8 @@ public class Mixer {
         }
     }
 
+    /** Fa arrivare in anticipo l'audio che servirà da pos in poi. Vero se c'è già tutto. */
+    public boolean scalda(long pos,long n){ if(p==null) return true; boolean ok=true; for(Traccia t:p.tracce) for(Clip c:t.clip){ if(c.tipo==Clip.IMMAGINE||c.muto||!c.haAudio) continue; long a=c.start*FS/1_000_000,b=c.fine()*FS/1_000_000; if(b<=pos||a>=pos+n) continue; Pcm m=fonte.pcm(c.uri); if(m!=null) ok&=m.scalda(c.in*FS/1_000_000+(long)(Math.max(0,pos-a)*c.velocita),(long)(Math.min(n,b-pos)*c.velocita)); } return ok; }
     /** Traccia k senza catena effetti. */
     public void grezza(int k,long pos,float[] l,float[] r,int n){
         Arrays.fill(l,0,n,0); Arrays.fill(r,0,n,0); if(cl.length<n){ cl=new float[n]; cr=new float[n]; }
