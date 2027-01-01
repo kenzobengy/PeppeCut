@@ -1,11 +1,7 @@
-**Novità V13**
-- Importa i file .media delle telecamere di sicurezza Tuya: velocità giusta, audio compreso, immagini identiche agli originali
-- I file si mettono in ordine da soli con l'ora registrata; diventano un'unica clip, anche cento alla volta, e poi tagli tu
-- Si possono scegliere una cartella, i singoli file o uno o più ZIP, anche divisi in parti
-- Salva subito in MP4, senza passare dal montaggio
-- Esporta senza ricompressione: se hai fatto solo tagli, il video esce identico all'originale
-- Preset Come l'originale: stesse misure e qualità che non fa notare la differenza
-- Montaggi riservati col PIN o con l'impronta
+**Novità V14**
+- L'importazione dei .media e Salva subito in MP4 continuano a schermo spento o mentre usi altre app, con l'avanzamento nella notifica
+- Se il telefono si spegne o chiude l'app, alla riapertura tocchi Riprendi e continua da dove era arrivata
+- Lettura dei file della telecamera più veloce
 
 Montaggio video per telefono e tablet Android (da Android 10).
 

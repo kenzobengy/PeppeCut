@@ -18,17 +18,20 @@ public class Registrazione {
 
     /** Legge solo le intestazioni e il primo fotogramma: veloce anche con file grandi. */
     public void scansiona() throws Exception {
-        try(FileChannel c=fonte.apri()){ byteTot=c.size(); ByteBuffer t=ByteBuffer.allocate(TESTA).order(ByteOrder.LITTLE_ENDIAN); long p=0; int pa=0;
-            while(p+TESTA<=byteTot){ leggi(c,t,p,TESTA); int tipo=t.getInt(0),n=t.getInt(4); long ms=t.getLong(8); if(tipo<0||tipo>9||n<0||p+TESTA+n>byteTot||ms<1_000_000_000_000L||ms>5_000_000_000_000L) break; // coda incompleta: capita se la telecamera si è spenta
-                if(tipo<2){ if(csd0==null){ if(n<8){ p+=TESTA+n; continue; } ByteBuffer b=ByteBuffer.allocate(Math.min(n,4096)); leggi(c,b,p+TESTA,b.capacity()); if(!inizia(b,0)) throw new Cifrata(); parametri(b); if(csd0==null){ p+=TESTA+n; continue; } inizio=ms; } fine=ms; fotogrammi++; }
+        try(FileChannel c=fonte.apri()){ byteTot=c.size(); Finestra v=new Finestra(c,byteTot); ByteBuffer t=ByteBuffer.allocate(TESTA).order(ByteOrder.LITTLE_ENDIAN); long p=0; int pa=0;
+            while(p+TESTA<=byteTot){ v.leggi(t,p,TESTA); int tipo=t.getInt(0),n=t.getInt(4); long ms=t.getLong(8); if(tipo<0||tipo>9||n<0||p+TESTA+n>byteTot||ms<1_000_000_000_000L||ms>5_000_000_000_000L) break; // coda incompleta: capita se la telecamera si è spenta
+                if(tipo<2){ if(csd0==null){ if(n<8){ p+=TESTA+n; continue; } ByteBuffer b=ByteBuffer.allocate(Math.min(n,4096)); v.leggi(b,p+TESTA,b.capacity()); if(!inizia(b,0)) throw new Cifrata(); parametri(b); if(csd0==null){ p+=TESTA+n; continue; } inizio=ms; } fine=ms; fotogrammi++; }
                 else if(tipo==3&&inizio>=0){ if(inizioAudio<0) inizioAudio=ms; fineAudio=ms; pa++; byteAudio+=n; } p+=TESTA+n; }
             if(fotogrammi==0) throw new Exception(nome+" non è una registrazione che so leggere"); }
     }
     /** Tutti i pezzi dall'inizio del primo fotogramma completo in poi. */
-    public void scorri(boolean video,Lettore l) throws Exception {
-        try(FileChannel c=fonte.apri()){ long tot=c.size(),p=0; ByteBuffer t=ByteBuffer.allocate(TESTA).order(ByteOrder.LITTLE_ENDIAN); ByteBuffer d=ByteBuffer.allocate(1<<16);
-            while(p+TESTA<=tot){ leggi(c,t,p,TESTA); int tipo=t.getInt(0),n=t.getInt(4); long ms=t.getLong(8); if(tipo<0||tipo>9||n<0||p+TESTA+n>tot) break; if(ms>=inizio&&ms<=Math.max(fine,fineAudio)&&(video?tipo<2:tipo==3)&&n>0){ if(d.capacity()<n) d=ByteBuffer.allocate(n*3/2); leggi(c,d,p+TESTA,n); if(!l.pezzo(tipo,ms,d)) return; } p+=TESTA+n; } } }
-    private static void leggi(FileChannel c,ByteBuffer b,long p,int n) throws IOException { b.clear(); b.limit(n); while(b.hasRemaining()){ int k=c.read(b,p+b.position()); if(k<0) throw new IOException("File interrotto"); } b.flip(); }
+    public void scorri(boolean video,Lettore l) throws Exception { scorri(video,!video,l); }
+    public void scorri(boolean video,boolean suono,Lettore l) throws Exception {
+        try(FileChannel c=fonte.apri()){ long tot=c.size(),p=0; Finestra v=new Finestra(c,tot); ByteBuffer t=ByteBuffer.allocate(TESTA).order(ByteOrder.LITTLE_ENDIAN); ByteBuffer d=ByteBuffer.allocate(1<<16);
+            while(p+TESTA<=tot){ v.leggi(t,p,TESTA); int tipo=t.getInt(0),n=t.getInt(4); long ms=t.getLong(8); if(tipo<0||tipo>9||n<0||p+TESTA+n>tot) break; if(ms>=inizio&&ms<=Math.max(fine,fineAudio)&&(tipo<2?video:tipo==3&&suono)&&n>0){ if(d.capacity()<n) d=ByteBuffer.allocate(n*3/2); v.leggi(d,p+TESTA,n); if(!l.pezzo(tipo,ms,d)) return; } p+=TESTA+n; } } }
+    /** Legge a grandi blocchi: nei file ci sono centinaia di pezzi piccolissimi, e chiederli uno per uno al telefono è lento. */
+    private static class Finestra { final FileChannel c; final long tot; final byte[] b; long da; int n; Finestra(FileChannel c,long tot){ this.c=c; this.tot=tot; b=new byte[(int)Math.max(1,Math.min(1<<19,tot))]; }
+        void leggi(ByteBuffer o,long p,int q) throws IOException { o.clear(); while(q>0){ if(p<da||p>=da+n){ da=p; n=0; ByteBuffer w=ByteBuffer.wrap(b); int k=c.read(w,p); if(k<=0) throw new IOException("File interrotto"); n=k; } int k=(int)Math.min(q,da+n-p); o.put(b,(int)(p-da),k); p+=k; q-=k; } o.flip(); } }
 
     // ---- dentro il fotogramma ----
     /** Lunghezza del separatore in posizione i: 3, 4 oppure 0. */
@@ -39,10 +42,11 @@ public class Registrazione {
         if(sps==null||!okP) return; csd0=a.toByteArray(); if(!hevc) csd1=pps.toByteArray(); int[] m=misure(sps,hevc); w=m[0]; h=m[1]; }
     /** Posizione della prima parte di immagine, saltando i parametri già messi in testa al file MP4. */
     public static int immagine(ByteBuffer b,boolean hevc){ for(int i=0;i<b.limit();){ int k=sep(b,i); if(k==0) return 0; int t=hevc?b.get(i+k)>>1&63:b.get(i+k)&31; if(hevc?t<32:t>=1&&t<=5) return i; i=prossimo(b,i+k); } return 0; }
-    /** Lo scrittore MP4 di Android vuole separatori di 4 byte: con uno di 3 perde un byte o chiude l'app. Restituisce lo stesso buffer se vanno già bene. */
-    public static ByteBuffer regolare(ByteBuffer b){ int fine=b.limit(),corti=0; for(int i=b.position();i<fine;){ int k=sep(b,i); if(k==0) break; if(k==3) corti++; i=prossimo(b,i+k); } if(corti==0) return b; ByteBuffer r=ByteBuffer.allocate(b.remaining()+corti); for(int i=b.position();i<fine;){ int k=sep(b,i); int q=prossimo(b,i+Math.max(k,1)); if(k>0) r.putInt(1); for(int j=i+k;j<q;j++) r.put(b.get(j)); i=q; } r.flip(); return r; }
     /** Larghezza e altezza scritte nell'SPS. */
-    static int[] misure(byte[] sps,boolean hevc){ byte[] r=new byte[sps.length]; int n=0,z=0; for(byte x:sps){ if(z>=2&&x==3){ z=0; continue; } z=x==0?z+1:0; r[n++]=x; } Bit b=new Bit(Arrays.copyOf(r,n));
+    static byte[] pulito(byte[] sps){ byte[] r=new byte[sps.length]; int n=0,z=0; for(byte x:sps){ if(z>=2&&x==3){ z=0; continue; } z=x==0?z+1:0; r[n++]=x; } return Arrays.copyOf(r,n); }
+    /** Tipo di colore e bit in più per luminosità e colore, da un SPS ripulito. */
+    static int[] formato(byte[] r,boolean hevc){ Bit b=new Bit(r); if(hevc){ b.u(16); b.u(4); int sub=b.u(3); b.u(1); b.salta(96); boolean[] p=new boolean[8],l=new boolean[8]; for(int i=0;i<sub;i++){ p[i]=b.u(1)==1; l[i]=b.u(1)==1; } if(sub>0) for(int i=sub;i<8;i++) b.u(2); for(int i=0;i<sub;i++){ if(p[i]) b.salta(88); if(l[i]) b.salta(8); } b.ue(); int cf=b.ue(); if(cf==3) b.u(1); b.ue(); b.ue(); if(b.u(1)==1) for(int i=0;i<4;i++) b.ue(); return new int[]{cf,b.ue(),b.ue()}; } b.u(32); b.ue(); int cf=b.ue(); if(cf==3) b.u(1); return new int[]{cf,b.ue(),b.ue()}; }
+    static int[] misure(byte[] sps,boolean hevc){ Bit b=new Bit(pulito(sps));
         if(hevc){ b.u(16); b.u(4); int sub=b.u(3); b.u(1); b.salta(88); b.u(8); boolean[] p=new boolean[8],l=new boolean[8]; for(int i=0;i<sub;i++){ p[i]=b.u(1)==1; l[i]=b.u(1)==1; } if(sub>0) for(int i=sub;i<8;i++) b.u(2); for(int i=0;i<sub;i++){ if(p[i]) b.salta(88); if(l[i]) b.salta(8); } b.ue(); int cf=b.ue(); if(cf==3) b.u(1); int w=b.ue(),h=b.ue(); if(b.u(1)==1){ int cx=cf==1||cf==2?2:1,cy=cf==1?2:1,s=b.ue(),d=b.ue(),t=b.ue(),g=b.ue(); w-=cx*(s+d); h-=cy*(t+g); } return new int[]{w,h}; }
         b.u(8); int pr=b.u(8); b.u(16); b.ue(); int cf=1; if(pr==100||pr==110||pr==122||pr==244||pr==44||pr==83||pr==86||pr==118||pr==128){ cf=b.ue(); if(cf==3) b.u(1); b.ue(); b.ue(); b.u(1); if(b.u(1)==1) for(int i=0;i<(cf!=3?8:12);i++) if(b.u(1)==1){ int ul=8,nx=8; for(int j=0;j<(i<6?16:64);j++){ if(nx!=0) nx=(ul+b.se()+256)%256; if(nx!=0) ul=nx; } } }
         b.ue(); int poc=b.ue(); if(poc==0) b.ue(); else if(poc==1){ b.u(1); b.se(); b.se(); int k=b.ue(); for(int i=0;i<k;i++) b.se(); } b.ue(); b.u(1); int w=(b.ue()+1)*16,mh=b.ue()+1,fm=b.u(1),h=(2-fm)*mh*16; if(fm==0) b.u(1); b.u(1); if(b.u(1)==1){ int cx=cf==0||cf==3?1:2,cy=(cf==1?2:1)*(2-fm),s=b.ue(),d=b.ue(),t=b.ue(),g=b.ue(); w-=cx*(s+d); h-=cy*(t+g); } return new int[]{w,h}; }
@@ -71,7 +75,7 @@ public class Registrazione {
     /** Quando il file .info manca: con la legge sbagliata il suono diventa molto più ruvido. */
     public static int legge(List<Ripresa> l) throws Exception { double[] e={1,1},d=new double[2]; int[] n={0}; for(Ripresa r:l) for(Registrazione x:r.file){ x.scorri(false,(t,ms,b)->{ for(int k=0;k<2;k++) for(int i=1;i<b.limit();i++){ double q=LEGGI[k][b.get(i)&255],w=LEGGI[k][b.get(i-1)&255]; e[k]+=q*q; d[k]+=(q-w)*(q-w); } return ++n[0]<400; }); if(n[0]>=400) break; } return d[1]/e[1]<d[0]/e[0]?1:0; }
     /** Porta l'audio a 48 kHz senza aggiungere fischi: interpolazione a 24 punti. */
-    public static class Sale { final int L; final float[][] c; final float[] s=new float[24]; public Sale(int da){ L=48000/da; c=new float[L][24]; for(int f=0;f<L;f++){ double t=0; for(int i=0;i<24;i++){ double x=i-11-f/(double)L,y=x==0?1:Math.sin(Math.PI*x*.94)/(Math.PI*x*.94),w=.5+.5*Math.cos(Math.PI*x/12.5); c[f][i]=(float)(y*w); t+=c[f][i]; } for(int i=0;i<24;i++) c[f][i]/=t; } }
+    public static class Sale { final int L; final float[][] c; public final float[] s=new float[24]; public Sale(int da){ L=48000/da; c=new float[L][24]; for(int f=0;f<L;f++){ double t=0; for(int i=0;i<24;i++){ double x=i-11-f/(double)L,y=x==0?1:Math.sin(Math.PI*x*.94)/(Math.PI*x*.94),w=.5+.5*Math.cos(Math.PI*x/12.5); c[f][i]=(float)(y*w); t+=c[f][i]; } for(int i=0;i<24;i++) c[f][i]/=t; } }
         /** Ritardo di 12 campioni in ingresso: un millesimo e mezzo. */
         public int sali(short[] in,int n,short[] out){ int k=0; for(int q=0;q<n;q++){ System.arraycopy(s,1,s,0,23); s[23]=in[q]; for(int f=0;f<L;f++){ float v=0; for(int i=0;i<24;i++) v+=s[i]*c[f][i]; out[k++]=(short)Math.max(-32768,Math.min(32767,Math.round(v))); } } return k; } }
 }

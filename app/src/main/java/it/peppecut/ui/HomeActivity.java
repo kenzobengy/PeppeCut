@@ -15,7 +15,7 @@ import java.util.*;
 
 public class HomeActivity extends Activity {
     private LinearLayout lista,avviso; private boolean aspetto; private Aggiorna.Versione nuova;
-    @Override protected void onCreate(Bundle b){ super.onCreate(b); costruisci(); new Thread(()->it.peppecut.video.Telecamera.pulisci(getApplicationContext())).start();
+    @Override protected void onCreate(Bundle b){ super.onCreate(b); costruisci(); if(!ImportaService.aperta(this)) new Thread(()->it.peppecut.video.Telecamera.pulisci(getApplicationContext())).start();
         if(App.errore(this).exists()) try{ String e=new String(Files.readAllBytes(App.errore(this).toPath())); App.errore(this).delete(); new AlertDialog.Builder(this).setTitle("L'app si era chiusa per un errore").setMessage(e.length()>1500?e.substring(0,1500):e).setPositiveButton("Copia errore",(d,i)->copia(e)).setNegativeButton("Chiudi",null).show(); }catch(Exception ignored){}
     }
     /** Tutta la schermata: si rifà da capo quando cambia il colore. */
@@ -48,7 +48,10 @@ public class HomeActivity extends Activity {
             case "Togli il riservato": new AlertDialog.Builder(this).setMessage("«"+p.nome+"» si aprirà senza PIN.").setPositiveButton("Togli",(x,y)->{ p.riservato=false; Archivio.salva(this,p); aggiorna(); }).setNegativeButton("Annulla",null).show(); break;
             case "Cambia PIN": Blocco.cambia(this); break;
             case "Elimina": new AlertDialog.Builder(this).setMessage("Eliminare «"+p.nome+"»? I video originali non vengono toccati.").setPositiveButton("Elimina",(x,y)->{ Archivio.elimina(this,p.id); aggiorna(); }).setNegativeButton("Annulla",null).show(); } }).show(); }
-    @Override protected void onStart(){ super.onStart(); Blocco.chiudi(); }
+    @Override protected void onStart(){ super.onStart(); Blocco.chiudi(); riprendi(); }
+    private AlertDialog domanda;
+    /** Un'importazione rimasta a metà per uno spegnimento: un tocco e continua nel suo montaggio. */
+    private void riprendi(){ if(domanda!=null) return; org.json.JSONObject j=ImportaService.interrotta(this); if(j==null) return; Project p=Archivio.carica(this,j.optString("id")); if(p==null) return; Runnable via=()->startActivity(new Intent(this,EditorActivity.class).putExtra("id",p.id).putExtra("riprendi",true)); domanda=EditorActivity.chiediRipresa(this,()->{ domanda=null; if(p.riservato) Blocco.chiedi(this,via); else via.run(); },()->domanda=null); }
     private void apri(String id){ startActivity(new Intent(this,EditorActivity.class).putExtra("id",id)); }
     private void nuovo(){ new AlertDialog.Builder(this).setTitle("Formato del video").setItems(Project.NOMI_FORMATI,(d,i)->{ Project p=new Project(); p.aw=Project.FORMATI[i][0]; p.ah=Project.FORMATI[i][1]; p.nome="Montaggio "+new SimpleDateFormat("d MMM HH.mm",Locale.ITALY).format(new Date()); Archivio.salva(this,p); apri(p.id); }).show(); }
     private void scegli(int c){ try{ startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("video/*").addFlags(Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION),c); }catch(ActivityNotFoundException e){ Ui.toast(this,"Nessun selettore di file disponibile"); } }
