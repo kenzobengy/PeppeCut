@@ -13,7 +13,7 @@ public class Project {
     public static synchronized String nuovoId(){ return Long.toString(System.currentTimeMillis()&0xffffffffL,36)+Integer.toString(RND.nextInt(1<<24),36); }
 
     public static class Filigrana { public String uri=""; public float x=.40f,y=-.40f,dim=16,opacita=.7f; public boolean on=true; /** 0 automatica, 1 segue ogni dissolvenza, 2 sempre visibile */ public int modo=0; }
-    /** Cosa si vede dove il video principale non copre il quadro: 0 nero, 1 copia sfocata. */ public int sfondo; /** Ha scelto di tenere le strisce nere: non chiederglielo più. */ public boolean bandeOk;
+    /** Cosa si vede dove il video principale non copre il quadro: 0 nero, 1 copia sfocata. */ public int sfondo; /** Ha scelto di tenere le strisce nere: non chiederglielo più. */ public boolean bandeOk; /** Si apre solo col PIN. */ public boolean riservato;
     /** Volume generale del mixer. */ public float volume=1;
     /** Copertina: clip e istante sorgente da mostrare solo nel primo fotogramma. */ public String copClip=""; public long copUs;
 
@@ -132,7 +132,7 @@ public class Project {
             for(Traccia t:tracce){ JSONArray cs=new JSONArray(),fs=new JSONArray(); for(Clip c:t.clip) cs.put(c.toJson()); for(Fx f:t.catena) fs.put(f.toJson());
                 ts.put(new JSONObject().put("clip",cs).put("fx",fs).put("vol",(double)t.volume).put("muta",t.muta)); }
             o.put("tracce",ts); JSONArray tt=new JSONArray(); for(Titolo t:titoli) tt.put(t.toJson()); o.put("titoli",tt);
-            o.put("fil",new JSONObject().put("uri",filigrana.uri).put("x",(double)filigrana.x).put("y",(double)filigrana.y).put("dim",(double)filigrana.dim).put("op",(double)filigrana.opacita).put("on",filigrana.on).put("modo",filigrana.modo)); o.put("volm",(double)volume).put("copc",copClip).put("copu",copUs).put("sfo",sfondo).put("bok",bandeOk);
+            o.put("fil",new JSONObject().put("uri",filigrana.uri).put("x",(double)filigrana.x).put("y",(double)filigrana.y).put("dim",(double)filigrana.dim).put("op",(double)filigrana.opacita).put("on",filigrana.on).put("modo",filigrana.modo)); o.put("volm",(double)volume).put("copc",copClip).put("copu",copUs).put("sfo",sfondo).put("bok",bandeOk).put("ris",riservato);
             return o;
         }catch(JSONException e){ throw new RuntimeException(e); }
     }
@@ -145,7 +145,7 @@ public class Project {
                 JSONArray cs=q.optJSONArray("clip"),fs=q.optJSONArray("fx"); if(cs!=null) for(int j=0;j<cs.length();j++) t.clip.add(Clip.from(cs.getJSONObject(j))); if(fs!=null) for(int j=0;j<fs.length();j++) t.catena.add(Fx.from(fs.getJSONObject(j))); }
             JSONArray tt=o.optJSONArray("titoli"); if(tt!=null) for(int i=0;i<tt.length();i++) p.titoli.add(Titolo.from(tt.getJSONObject(i)));
             JSONObject f=o.optJSONObject("fil"); if(f!=null){ p.filigrana.uri=f.optString("uri"); p.filigrana.x=(float)f.optDouble("x",.4); p.filigrana.y=(float)f.optDouble("y",-.4); p.filigrana.dim=(float)f.optDouble("dim",16); p.filigrana.opacita=(float)f.optDouble("op",.7); p.filigrana.on=f.optBoolean("on",true); p.filigrana.modo=f.optInt("modo",0); }
-            p.volume=(float)o.optDouble("volm",1); p.copClip=o.optString("copc",""); p.copUs=o.optLong("copu"); p.sfondo=o.optInt("sfo",0); p.bandeOk=o.optBoolean("bok");
+            p.volume=(float)o.optDouble("volm",1); p.copClip=o.optString("copc",""); p.copUs=o.optLong("copu"); p.sfondo=o.optInt("sfo",0); p.bandeOk=o.optBoolean("bok"); p.riservato=o.optBoolean("ris");
             p.sistema(); return p;
         }catch(JSONException e){ throw new RuntimeException(e); }
     }

@@ -30,6 +30,8 @@ public class EditorActivity extends Activity implements Anteprima.Ascolto {
         root=new FrameLayout(this); setContentView(root); disponi(); strumenti(); an.setProject(p); tl.set(p); tl.post(()->tl.adatta()); tempo(0); undoStato(); }
     @Override protected void onSaveInstanceState(Bundle b){ super.onSaveInstanceState(b); if(p!=null) b.putString("id",p.id); }
     @Override protected void onPause(){ super.onPause(); permessoChiesto=true; if(provino!=null) provino.pausa(); if(galleria!=null) galleria.pausa(); if(an!=null) an.ferma(); }
+    @Override protected void onStart(){ super.onStart(); if(p!=null) Blocco.guardia(this,p.riservato); }
+    @Override public void startActivityForResult(Intent i,int q,Bundle b){ Blocco.esco(); super.startActivityForResult(i,q,b); }
     @Override protected void onStop(){ super.onStop(); if(an!=null) an.liberaDecoder(); }
     @Override protected void onDestroy(){ super.onDestroy(); if(an!=null){ AudioStore.get(this).nonAscoltare(audioPronto); an.chiudi(); an=null; } h.removeCallbacksAndMessages(null); }
     @Override public void onConfigurationChanged(Configuration c){ super.onConfigurationChanged(c); disponi(); if(rifai!=null) rifai.run(); }
