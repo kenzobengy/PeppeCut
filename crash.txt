@@ -1,0 +1,244 @@
+--------- beginning of crash
+01-01 20:42:03.061 E/AndroidRuntime( 1095): FATAL EXCEPTION: main
+01-01 20:42:03.061 E/AndroidRuntime( 1095): Process: com.google.android.apps.nexuslauncher, PID: 1095
+01-01 20:42:03.061 E/AndroidRuntime( 1095): java.lang.ArithmeticException: divide by zero
+01-01 20:42:03.061 E/AndroidRuntime( 1095): 	at com.android.launcher3.DeviceProfile.calculateHotseatBorderSpace(Unknown Source:11)
+01-01 20:42:03.061 E/AndroidRuntime( 1095): 	at com.android.launcher3.DeviceProfile.recalculateHotseatWidthAndBorderSpace(Unknown Source:19)
+01-01 20:42:03.061 E/AndroidRuntime( 1095): 	at com.android.launcher3.A.accept(Unknown Source:6)
+01-01 20:42:03.061 E/AndroidRuntime( 1095): 	at java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:184)
+01-01 20:42:03.061 E/AndroidRuntime( 1095): 	at java.util.stream.ReferencePipeline$2$1.accept(ReferencePipeline.java:187)
+01-01 20:42:03.061 E/AndroidRuntime( 1095): 	at java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1642)
+01-01 20:42:03.061 E/AndroidRuntime( 1095): 	at java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:513)
+01-01 20:42:03.061 E/AndroidRuntime( 1095): 	at java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:503)
+01-01 20:42:03.061 E/AndroidRuntime( 1095): 	at java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:151)
+01-01 20:42:03.061 E/AndroidRuntime( 1095): 	at java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:133)
+01-01 20:42:03.061 E/AndroidRuntime( 1095): 	at java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:236)
+01-01 20:42:03.061 E/AndroidRuntime( 1095): 	at java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:437)
+01-01 20:42:03.061 E/AndroidRuntime( 1095): 	at com.android.launcher3.InvariantDeviceProfile.initGrid(SourceFile:86)
+01-01 20:42:03.061 E/AndroidRuntime( 1095): 	at com.android.launcher3.InvariantDeviceProfile.initGrid(SourceFile:6)
+01-01 20:42:03.061 E/AndroidRuntime( 1095): 	at com.android.launcher3.InvariantDeviceProfile.onConfigChanged(Unknown Source:8)
+01-01 20:42:03.061 E/AndroidRuntime( 1095): 	at com.android.launcher3.InvariantDeviceProfile.d(Unknown Source:4)
+01-01 20:42:03.061 E/AndroidRuntime( 1095): 	at com.android.launcher3.F.onDisplayInfoChanged(Unknown Source:2)
+01-01 20:42:03.061 E/AndroidRuntime( 1095): 	at com.android.launcher3.util.DisplayController.c(Unknown Source:6)
+01-01 20:42:03.061 E/AndroidRuntime( 1095): 	at com.android.launcher3.util.f.run(Unknown Source:6)
+01-01 20:42:03.061 E/AndroidRuntime( 1095): 	at com.android.launcher3.util.LooperExecutor.execute(Unknown Source:12)
+01-01 20:42:03.061 E/AndroidRuntime( 1095): 	at com.android.launcher3.util.DisplayController.handleInfoChange(Unknown Source:160)
+01-01 20:42:03.061 E/AndroidRuntime( 1095): 	at com.android.launcher3.util.DisplayController.onConfigurationChanged(Unknown Source:74)
+01-01 20:42:03.061 E/AndroidRuntime( 1095): 	at android.content.ComponentCallbacksController.lambda$dispatchConfigurationChanged$0(ComponentCallbacksController.java:91)
+01-01 20:42:03.061 E/AndroidRuntime( 1095): 	at android.content.ComponentCallbacksController$$ExternalSyntheticLambda2.accept(Unknown Source:4)
+01-01 20:42:03.061 E/AndroidRuntime( 1095): 	at android.content.ComponentCallbacksController.forAllComponentCallbacks(ComponentCallbacksController.java:124)
+01-01 20:42:03.061 E/AndroidRuntime( 1095): 	at android.content.ComponentCallbacksController.dispatchConfigurationChanged(ComponentCallbacksController.java:91)
+01-01 20:42:03.061 E/AndroidRuntime( 1095): 	at android.window.WindowContext.dispatchConfigurationChanged(WindowContext.java:142)
+01-01 20:42:03.061 E/AndroidRuntime( 1095): 	at android.window.WindowTokenClient.onConfigurationChanged(WindowTokenClient.java:255)
+01-01 20:42:03.061 E/AndroidRuntime( 1095): 	at android.window.WindowTokenClient$$ExternalSyntheticLambda1.accept(Unknown Source:16)
+01-01 20:42:03.061 E/AndroidRuntime( 1095): 	at com.android.internal.util.function.pooled.PooledLambdaImpl.doInvoke(PooledLambdaImpl.java:295)
+01-01 20:42:03.061 E/AndroidRuntime( 1095): 	at com.android.internal.util.function.pooled.PooledLambdaImpl.invoke(PooledLambdaImpl.java:204)
+01-01 20:42:03.061 E/AndroidRuntime( 1095): 	at com.android.internal.util.function.pooled.OmniFunction.run(OmniFunction.java:87)
+01-01 20:42:03.061 E/AndroidRuntime( 1095): 	at android.os.Handler.handleCallback(Handler.java:958)
+01-01 20:42:03.061 E/AndroidRuntime( 1095): 	at android.os.Handler.dispatchMessage(Handler.java:99)
+01-01 20:42:03.061 E/AndroidRuntime( 1095): 	at android.os.Looper.loopOnce(Looper.java:205)
+01-01 20:42:03.061 E/AndroidRuntime( 1095): 	at android.os.Looper.loop(Looper.java:294)
+01-01 20:42:03.061 E/AndroidRuntime( 1095): 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+01-01 20:42:03.061 E/AndroidRuntime( 1095): 	at java.lang.reflect.Method.invoke(Native Method)
+01-01 20:42:03.061 E/AndroidRuntime( 1095): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+01-01 20:42:03.061 E/AndroidRuntime( 1095): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+01-01 20:49:41.663 I/ActivityManager(  518): Killing 23259:it.peppecut/u0a192 (adj 0): stop it.peppecut due to finished inst
+01-01 20:49:41.708 V/ActivityManager(  518): Got obituary of 23259:it.peppecut
+01-01 20:49:45.904 I/ActivityManager(  518): Force stopping it.peppecut appid=10192 user=0: start instr
+01-01 20:49:45.911 I/ActivityManager(  518): Start proc 7881:it.peppecut/u0a192 for added application it.peppecut
+01-01 20:52:57.297 I/ActivityManager(  518): Background started FGS: Allowed [callingPackage: it.peppecut; callingUid: 10192; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { cmp=it.peppecut/.ImportaService }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:34; callerTargetSdkVersion:34; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+01-01 20:53:01.904 I/ActivityManager(  518): Background started FGS: Allowed [callingPackage: it.peppecut; callingUid: 10192; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { cmp=it.peppecut/.ImportaService }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:34; callerTargetSdkVersion:34; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+01-01 20:53:10.099 I/ActivityManager(  518): Background started FGS: Allowed [callingPackage: it.peppecut; callingUid: 10192; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { cmp=it.peppecut/.ImportaService }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:34; callerTargetSdkVersion:34; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+01-01 20:53:15.127 I/ActivityManager(  518): Background started FGS: Allowed [callingPackage: it.peppecut; callingUid: 10192; uidState: FGS ; uidBFSL: [BFSL]; intent: Intent { cmp=it.peppecut/.ImportaService }; code:ACTIVITY_STARTER; tempAllowListReason:<null>; targetSdkVersion:34; callerTargetSdkVersion:34; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+01-01 20:53:23.205 I/ActivityManager(  518): Background started FGS: Allowed [callingPackage: it.peppecut; callingUid: 10192; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { cmp=it.peppecut/.ImportaService }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:34; callerTargetSdkVersion:34; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+01-01 20:57:16.034 I/ActivityManager(  518): Background started FGS: Allowed [callingPackage: it.peppecut; callingUid: 10192; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { cmp=it.peppecut/.EsportaService (has extras) }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:34; callerTargetSdkVersion:34; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+01-01 20:57:19.706 I/ActivityManager(  518): Force stopping it.peppecut appid=10192 user=0: finished inst
+01-01 20:57:19.713 I/ActivityManager(  518): Killing 7881:it.peppecut/u0a192 (adj 0): stop it.peppecut due to finished inst
+01-01 20:57:19.832 V/ActivityManager(  518): Got obituary of 7881:it.peppecut
+01-01 20:57:24.157 I/ActivityManager(  518): Force stopping it.peppecut appid=10192 user=0: start instr
+01-01 20:57:24.164 I/ActivityManager(  518): Start proc 25870:it.peppecut/u0a192 for added application it.peppecut
+01-01 21:00:29.378 I/ActivityManager(  518): Background started FGS: Allowed [callingPackage: it.peppecut; callingUid: 10192; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { cmp=it.peppecut/.ImportaService }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:34; callerTargetSdkVersion:34; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+01-01 21:00:33.965 I/ActivityManager(  518): Background started FGS: Allowed [callingPackage: it.peppecut; callingUid: 10192; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { cmp=it.peppecut/.ImportaService }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:34; callerTargetSdkVersion:34; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+01-01 21:00:42.002 I/ActivityManager(  518): Background started FGS: Allowed [callingPackage: it.peppecut; callingUid: 10192; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { cmp=it.peppecut/.ImportaService }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:34; callerTargetSdkVersion:34; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+01-01 21:00:47.029 I/ActivityManager(  518): Background started FGS: Allowed [callingPackage: it.peppecut; callingUid: 10192; uidState: FGS ; uidBFSL: [BFSL]; intent: Intent { cmp=it.peppecut/.ImportaService }; code:ACTIVITY_STARTER; tempAllowListReason:<null>; targetSdkVersion:34; callerTargetSdkVersion:34; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+01-01 21:00:55.158 I/ActivityManager(  518): Background started FGS: Allowed [callingPackage: it.peppecut; callingUid: 10192; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { cmp=it.peppecut/.ImportaService }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:34; callerTargetSdkVersion:34; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+01-01 21:00:58.017 D/MPEG4Writer(25870): PreAllocation enabled
+01-01 21:00:58.023 D/MPEG4Writer(25870): fpathconf _PC_FILESIZEBITS:64
+01-01 21:00:58.023 D/MPEG4Writer(25870): File size limit set to 4503599627370495 bytes implicitly
+01-01 21:00:58.023 D/MPEG4Writer(25870): MP4WtrCtrlHlpLooper Started
+01-01 21:00:58.023 I/MPEG4Writer(25870): limits: 4503599627370495/0 bytes/us, bit rate: -1 bps and the estimated moov size 3192 bytes
+01-01 21:00:58.036 I/MPEG4Writer(25870): setStartTimestampUs: 0
+01-01 21:00:58.036 I/MPEG4Writer(25870): Earliest track starting time: 0
+01-01 21:00:58.040 I/MPEG4Writer(25870): setStartTimestampUs: 0
+01-01 21:00:58.076 I/MPEG4Writer(25870): Received total/0-length (104/0) buffers and encoded 104 frames. - Video
+01-01 21:00:58.076 I/MPEG4Writer(25870): Received total/0-length (341/0) buffers and encoded 341 frames. - Audio
+01-01 21:00:58.076 I/MPEG4Writer(25870): Audio track drift time: 0 us
+01-01 21:00:58.077 D/MPEG4Writer(25870): reset()
+01-01 21:00:58.077 D/MPEG4Writer(25870): Video track stopping. Stop source
+01-01 21:00:58.077 D/MPEG4Writer(25870): Video track source stopping
+01-01 21:00:58.077 D/MPEG4Writer(25870): Video track source stopped
+01-01 21:00:58.077 D/MPEG4Writer(25870): Video track stopped. Status:0. Stop source
+01-01 21:00:58.077 D/MPEG4Writer(25870): Audio track stopping. Stop source
+01-01 21:00:58.077 D/MPEG4Writer(25870): Audio track source stopping
+01-01 21:00:58.077 D/MPEG4Writer(25870): Audio track source stopped
+01-01 21:00:58.077 D/MPEG4Writer(25870): Audio track stopped. Status:0. Stop source
+01-01 21:00:58.077 D/MPEG4Writer(25870): Duration from tracks range is [7263999, 7280000] us
+01-01 21:00:58.077 D/MPEG4Writer(25870): 0 chunks are written in the last batch
+01-01 21:00:58.077 D/MPEG4Writer(25870): WriterThread stopped. Status:0
+01-01 21:00:58.077 I/MPEG4Writer(25870): Adjust the moov start time from 0 us -> 0 us
+01-01 21:00:58.077 I/MPEG4Writer(25870): MOOV atom was written to the file
+01-01 21:00:58.077 D/MPEG4Writer(25870): release()
+01-01 21:00:58.077 D/MPEG4Writer(25870): ftruncate mPreAllocateFileEndOffset:355271 mOffset:3210 mMdatEndOffset:349699 diff:5572
+01-01 21:00:58.079 D/MPEG4Writer(25870): final fsync() takes 1 ms, file size 349699
+01-01 21:00:58.081 D/MPEG4Writer(25870): MP4WtrCtrlHlpLooper stopped
+01-01 21:00:58.081 D/MPEG4Writer(25870): Top 5 write durations(microseconds): #1:6 #2:6 #3:7 #4:8 #5:11
+01-01 21:00:58.081 D/MPEG4Writer(25870): reset()
+01-01 21:00:58.081 D/MPEG4Writer(25870): Video track stopping. Stop source
+01-01 21:00:58.084 E/MPEG4Writer(25870): Stop() called but track is not started or stopped
+01-01 21:00:58.084 D/MPEG4Writer(25870): Audio track stopping. Stop source
+01-01 21:00:58.084 E/MPEG4Writer(25870): Stop() called but track is not started or stopped
+01-01 21:00:58.282 D/MPEG4Writer(25870): PreAllocation enabled
+01-01 21:00:58.296 D/MPEG4Writer(25870): fpathconf _PC_FILESIZEBITS:64
+01-01 21:00:58.296 D/MPEG4Writer(25870): File size limit set to 4503599627370495 bytes implicitly
+01-01 21:00:58.296 D/MPEG4Writer(25870): MP4WtrCtrlHlpLooper Started
+01-01 21:00:58.296 I/MPEG4Writer(25870): limits: 4503599627370495/0 bytes/us, bit rate: -1 bps and the estimated moov size 3192 bytes
+01-01 21:00:58.317 I/MPEG4Writer(25870): setStartTimestampUs: 0
+01-01 21:00:58.317 I/MPEG4Writer(25870): Earliest track starting time: 0
+01-01 21:00:58.317 I/MPEG4Writer(25870): setStartTimestampUs: 0
+01-01 21:00:58.378 I/MPEG4Writer(25870): Received total/0-length (69/0) buffers and encoded 69 frames. - Video
+01-01 21:00:58.378 I/MPEG4Writer(25870): Received total/0-length (100/0) buffers and encoded 100 frames. - Audio
+01-01 21:00:58.378 I/MPEG4Writer(25870): Audio track drift time: 0 us
+01-01 21:00:58.378 D/MPEG4Writer(25870): reset()
+01-01 21:00:58.378 D/MPEG4Writer(25870): Video track stopping. Stop source
+01-01 21:00:58.378 D/MPEG4Writer(25870): Video track source stopping
+01-01 21:00:58.378 D/MPEG4Writer(25870): Video track source stopped
+01-01 21:00:58.378 D/MPEG4Writer(25870): Video track stopped. Status:0. Stop source
+01-01 21:00:58.378 D/MPEG4Writer(25870): Audio track stopping. Stop source
+01-01 21:00:58.378 D/MPEG4Writer(25870): Audio track source stopping
+01-01 21:00:58.378 D/MPEG4Writer(25870): Audio track source stopped
+01-01 21:00:58.378 D/MPEG4Writer(25870): Audio track stopped. Status:0. Stop source
+01-01 21:00:58.378 D/MPEG4Writer(25870): Duration from tracks range is [2266866, 2321995] us
+01-01 21:00:58.378 D/MPEG4Writer(25870): 0 chunks are written in the last batch
+01-01 21:00:58.378 D/MPEG4Writer(25870): WriterThread stopped. Status:0
+01-01 21:00:58.378 I/MPEG4Writer(25870): Adjust the moov start time from 0 us -> -66766 us
+01-01 21:00:58.378 I/MPEG4Writer(25870): MOOV atom was written to the file
+01-01 21:00:58.378 D/MPEG4Writer(25870): release()
+01-01 21:00:58.378 D/MPEG4Writer(25870): ftruncate mPreAllocateFileEndOffset:119113 mOffset:2919 mMdatEndOffset:114889 diff:4224
+01-01 21:00:58.387 D/MPEG4Writer(25870): final fsync() takes 8 ms, file size 114889
+01-01 21:00:58.387 D/MPEG4Writer(25870): MP4WtrCtrlHlpLooper stopped
+01-01 21:00:58.387 D/MPEG4Writer(25870): Top 5 write durations(microseconds): #1:8 #2:17 #3:17 #4:17 #5:32
+01-01 21:00:58.387 D/MPEG4Writer(25870): reset()
+01-01 21:00:58.387 D/MPEG4Writer(25870): Video track stopping. Stop source
+01-01 21:00:58.387 E/MPEG4Writer(25870): Stop() called but track is not started or stopped
+01-01 21:00:58.387 D/MPEG4Writer(25870): Audio track stopping. Stop source
+01-01 21:00:58.387 E/MPEG4Writer(25870): Stop() called but track is not started or stopped
+01-01 21:01:00.799 D/MPEG4Writer(25870): PreAllocation enabled
+01-01 21:01:00.807 D/MPEG4Writer(25870): fpathconf _PC_FILESIZEBITS:64
+01-01 21:01:00.807 D/MPEG4Writer(25870): File size limit set to 4503599627370495 bytes implicitly
+01-01 21:01:00.807 D/MPEG4Writer(25870): MP4WtrCtrlHlpLooper Started
+01-01 21:01:00.807 I/MPEG4Writer(25870): limits: 4503599627370495/0 bytes/us, bit rate: -1 bps and the estimated moov size 3192 bytes
+01-01 21:01:00.811 I/MPEG4Writer(25870): setStartTimestampUs: 0
+01-01 21:01:00.811 I/MPEG4Writer(25870): Earliest track starting time: 0
+01-01 21:01:00.811 I/MPEG4Writer(25870): setStartTimestampUs: 0
+01-01 21:01:00.825 D/MPEG4Writer(25870): reset()
+01-01 21:01:00.825 D/MPEG4Writer(25870): Video track stopping. Stop source
+01-01 21:01:00.826 D/MPEG4Writer(25870): Video track source stopping
+01-01 21:01:00.826 D/MPEG4Writer(25870): Video track source stopped
+01-01 21:01:00.826 I/MPEG4Writer(25870): Received total/0-length (69/0) buffers and encoded 69 frames. - Video
+01-01 21:01:00.826 I/MPEG4Writer(25870): Received total/0-length (108/0) buffers and encoded 108 frames. - Audio
+01-01 21:01:00.826 D/MPEG4Writer(25870): Video track stopped. Status:0. Stop source
+01-01 21:01:00.826 I/MPEG4Writer(25870): Audio track drift time: 0 us
+01-01 21:01:00.826 D/MPEG4Writer(25870): Audio track stopping. Stop source
+01-01 21:01:00.826 D/MPEG4Writer(25870): Audio track source stopping
+01-01 21:01:00.826 D/MPEG4Writer(25870): Audio track source stopped
+01-01 21:01:00.826 D/MPEG4Writer(25870): Audio track stopped. Status:0. Stop source
+01-01 21:01:00.826 D/MPEG4Writer(25870): Duration from tracks range is [2266966, 2303999] us
+01-01 21:01:00.826 D/MPEG4Writer(25870): 0 chunks are written in the last batch
+01-01 21:01:00.826 D/MPEG4Writer(25870): WriterThread stopped. Status:0
+01-01 21:01:00.826 I/MPEG4Writer(25870): Adjust the moov start time from 0 us -> -66767 us
+01-01 21:01:00.826 I/MPEG4Writer(25870): MOOV atom was written to the file
+01-01 21:01:00.826 D/MPEG4Writer(25870): release()
+01-01 21:01:00.826 D/MPEG4Writer(25870): ftruncate mPreAllocateFileEndOffset:170446 mOffset:3009 mMdatEndOffset:166102 diff:4344
+01-01 21:01:00.828 D/MPEG4Writer(25870): final fsync() takes 1 ms, file size 166102
+01-01 21:01:00.828 D/MPEG4Writer(25870): MP4WtrCtrlHlpLooper stopped
+01-01 21:01:00.828 D/MPEG4Writer(25870): Top 5 write durations(microseconds): #1:43 #2:43 #3:54 #4:63 #5:108
+01-01 21:01:00.828 D/MPEG4Writer(25870): reset()
+01-01 21:01:00.828 D/MPEG4Writer(25870): Video track stopping. Stop source
+01-01 21:01:00.828 E/MPEG4Writer(25870): Stop() called but track is not started or stopped
+01-01 21:01:00.828 D/MPEG4Writer(25870): Audio track stopping. Stop source
+01-01 21:01:00.828 E/MPEG4Writer(25870): Stop() called but track is not started or stopped
+01-01 21:01:00.894 D/MPEG4Writer(25870): PreAllocation enabled
+01-01 21:01:02.662 D/MPEG4Writer(25870): fpathconf _PC_FILESIZEBITS:64
+01-01 21:01:02.662 D/MPEG4Writer(25870): File size limit set to 4503599627370495 bytes implicitly
+01-01 21:01:02.662 D/MPEG4Writer(25870): MP4WtrCtrlHlpLooper Started
+01-01 21:01:02.662 I/MPEG4Writer(25870): limits: 4503599627370495/0 bytes/us, bit rate: -1 bps and the estimated moov size 3192 bytes
+01-01 21:01:02.698 I/MPEG4Writer(25870): setStartTimestampUs: 0
+01-01 21:01:02.698 I/MPEG4Writer(25870): Earliest track starting time: 0
+01-01 21:01:02.713 I/MPEG4Writer(25870): setStartTimestampUs: 0
+01-01 21:01:05.838 D/MPEG4Writer(25870): reset()
+01-01 21:01:05.838 D/MPEG4Writer(25870): Audio track stopping. Stop source
+01-01 21:01:05.838 D/MPEG4Writer(25870): Audio track source stopping
+01-01 21:01:05.838 D/MPEG4Writer(25870): Audio track source stopped
+01-01 21:01:05.838 I/MPEG4Writer(25870): Received total/0-length (300/0) buffers and encoded 300 frames. - Audio
+01-01 21:01:05.839 I/MPEG4Writer(25870): Received total/0-length (192/0) buffers and encoded 192 frames. - Video
+01-01 21:01:05.840 I/MPEG4Writer(25870): Audio track drift time: 0 us
+01-01 21:01:05.840 D/MPEG4Writer(25870): Audio track stopped. Status:0. Stop source
+01-01 21:01:05.840 D/MPEG4Writer(25870): Video track stopping. Stop source
+01-01 21:01:05.840 D/MPEG4Writer(25870): Video track source stopping
+01-01 21:01:05.840 D/MPEG4Writer(25870): Video track source stopped
+01-01 21:01:05.840 D/MPEG4Writer(25870): Video track stopped. Status:0. Stop source
+01-01 21:01:05.840 D/MPEG4Writer(25870): Duration from tracks range is [6399999, 6399999] us
+01-01 21:01:05.840 D/MPEG4Writer(25870): 0 chunks are written in the last batch
+01-01 21:01:05.840 D/MPEG4Writer(25870): WriterThread stopped. Status:0
+01-01 21:01:05.840 I/MPEG4Writer(25870): Adjust the moov start time from 0 us -> 0 us
+01-01 21:01:05.840 I/MPEG4Writer(25870): The mp4 file will not be streamable.
+01-01 21:01:05.840 I/MPEG4Writer(25870): MOOV atom was written to the file
+01-01 21:01:05.840 D/MPEG4Writer(25870): release()
+01-01 21:01:05.840 D/MPEG4Writer(25870): ftruncate mPreAllocateFileEndOffset:600941 mOffset:599922 mMdatEndOffset:596589 diff:1019
+01-01 21:01:05.842 D/MPEG4Writer(25870): final fsync() takes 1 ms, file size 599922
+01-01 21:01:05.842 D/MPEG4Writer(25870): MP4WtrCtrlHlpLooper stopped
+01-01 21:01:05.842 D/MPEG4Writer(25870): Top 5 write durations(microseconds): #1:25 #2:28 #3:30 #4:106 #5:451
+01-01 21:01:05.842 D/MPEG4Writer(25870): reset()
+01-01 21:01:05.842 D/MPEG4Writer(25870): Audio track stopping. Stop source
+01-01 21:01:05.842 E/MPEG4Writer(25870): Stop() called but track is not started or stopped
+01-01 21:01:05.842 D/MPEG4Writer(25870): Video track stopping. Stop source
+01-01 21:01:05.842 E/MPEG4Writer(25870): Stop() called but track is not started or stopped
+01-01 21:04:42.315 I/ActivityManager(  518): Background started FGS: Allowed [callingPackage: it.peppecut; callingUid: 10192; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { cmp=it.peppecut/.EsportaService (has extras) }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:34; callerTargetSdkVersion:34; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+01-01 21:04:42.340 D/MPEG4Writer(25870): PreAllocation enabled
+01-01 21:04:44.245 D/MPEG4Writer(25870): fpathconf _PC_FILESIZEBITS:64
+01-01 21:04:44.245 D/MPEG4Writer(25870): File size limit set to 4503599627370495 bytes implicitly
+01-01 21:04:44.245 D/MPEG4Writer(25870): MP4WtrCtrlHlpLooper Started
+01-01 21:04:44.245 I/MPEG4Writer(25870): limits: 4503599627370495/0 bytes/us, bit rate: -1 bps and the estimated moov size 3192 bytes
+01-01 21:04:44.249 I/MPEG4Writer(25870): setStartTimestampUs: 0
+01-01 21:04:44.249 I/MPEG4Writer(25870): Earliest track starting time: 0
+01-01 21:04:44.249 I/MPEG4Writer(25870): setStartTimestampUs: 0
+01-01 21:04:45.239 I/MPEG4Writer(25870): Received total/0-length (70/0) buffers and encoded 70 frames. - Audio
+01-01 21:04:45.239 I/MPEG4Writer(25870): Audio track drift time: 0 us
+01-01 21:04:45.239 I/MPEG4Writer(25870): Received total/0-length (45/0) buffers and encoded 45 frames. - Video
+01-01 21:04:45.239 D/MPEG4Writer(25870): reset()
+01-01 21:04:45.239 D/MPEG4Writer(25870): Audio track stopping. Stop source
+01-01 21:04:45.239 D/MPEG4Writer(25870): Audio track source stopping
+01-01 21:04:45.239 D/MPEG4Writer(25870): Audio track source stopped
+01-01 21:04:45.239 D/MPEG4Writer(25870): Audio track stopped. Status:0. Stop source
+01-01 21:04:45.239 D/MPEG4Writer(25870): Video track stopping. Stop source
+01-01 21:04:45.239 D/MPEG4Writer(25870): Video track source stopping
+01-01 21:04:45.239 D/MPEG4Writer(25870): Video track source stopped
+01-01 21:04:45.239 D/MPEG4Writer(25870): Video track stopped. Status:0. Stop source
+01-01 21:04:45.239 D/MPEG4Writer(25870): Duration from tracks range is [1493332, 1499999] us
+01-01 21:04:45.239 D/MPEG4Writer(25870): 0 chunks are written in the last batch
+01-01 21:04:45.239 D/MPEG4Writer(25870): WriterThread stopped. Status:0
+01-01 21:04:45.239 I/MPEG4Writer(25870): Adjust the moov start time from 0 us -> 0 us
+01-01 21:04:45.239 I/MPEG4Writer(25870): MOOV atom was written to the file
+01-01 21:04:45.239 D/MPEG4Writer(25870): release()
+01-01 21:04:45.239 D/MPEG4Writer(25870): ftruncate mPreAllocateFileEndOffset:202070 mOffset:1741 mMdatEndOffset:199342 diff:2728
+01-01 21:04:45.243 D/MPEG4Writer(25870): final fsync() takes 3 ms, file size 199342
+01-01 21:04:45.243 D/MPEG4Writer(25870): MP4WtrCtrlHlpLooper stopped
+01-01 21:04:45.243 D/MPEG4Writer(25870): Top 5 write durations(microseconds): #1:20 #2:21 #3:22 #4:23 #5:31
+01-01 21:04:45.243 D/MPEG4Writer(25870): reset()
+01-01 21:04:45.243 D/MPEG4Writer(25870): Audio track stopping. Stop source
+01-01 21:04:45.243 E/MPEG4Writer(25870): Stop() called but track is not started or stopped
+01-01 21:04:45.243 D/MPEG4Writer(25870): Video track stopping. Stop source
+01-01 21:04:45.243 E/MPEG4Writer(25870): Stop() called but track is not started or stopped
+01-01 21:04:45.367 I/ActivityManager(  518): Force stopping it.peppecut appid=10192 user=0: finished inst
+01-01 21:04:45.370 I/ActivityManager(  518): Killing 25870:it.peppecut/u0a192 (adj 0): stop it.peppecut due to finished inst
+01-01 21:04:45.434 V/ActivityManager(  518): Got obituary of 25870:it.peppecut
