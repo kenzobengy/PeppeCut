@@ -15,7 +15,7 @@ import java.util.*;
 
 public class HomeActivity extends Activity {
     private LinearLayout lista,avviso; private boolean aspetto; private Aggiorna.Versione nuova;
-    @Override protected void onCreate(Bundle b){ super.onCreate(b); costruisci();
+    @Override protected void onCreate(Bundle b){ super.onCreate(b); costruisci(); new Thread(()->it.peppecut.video.Telecamera.pulisci(getApplicationContext())).start();
         if(App.errore(this).exists()) try{ String e=new String(Files.readAllBytes(App.errore(this).toPath())); App.errore(this).delete(); new AlertDialog.Builder(this).setTitle("L'app si era chiusa per un errore").setMessage(e.length()>1500?e.substring(0,1500):e).setPositiveButton("Copia errore",(d,i)->copia(e)).setNegativeButton("Chiudi",null).show(); }catch(Exception ignored){}
     }
     /** Tutta la schermata: si rifà da capo quando cambia il colore. */

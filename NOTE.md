@@ -1,7 +1,7 @@
-**Novità V12**
-- Preavviso delle strisce nere: se il video non ha proprio la forma del formato, l'app lo dice quando lo importi
-- Nel menù Esporta vedi come verrà e scegli: Riempi, con la parte che si taglia, oppure Lascia così
-- Se la differenza è grande c'è anche lo sfondo sfocato
+**Novità V13**
+- Importa i file .media delle telecamere di sicurezza Tuya: velocità giusta, audio compreso, immagini identiche agli originali
+- I file si mettono in ordine da soli con l'ora registrata; se manca del tempo l'app lo dice e scegli tu come unirli
+- Salva subito in MP4, senza passare dal montaggio
 
 Montaggio video per telefono e tablet Android (da Android 10).
 
