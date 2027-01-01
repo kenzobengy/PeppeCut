@@ -1,7 +1,7 @@
-**Novità V14**
-- L'importazione dei .media e Salva subito in MP4 continuano a schermo spento o mentre usi altre app, con l'avanzamento nella notifica
-- Se il telefono si spegne o chiude l'app, alla riapertura tocchi Riprendi e continua da dove era arrivata
-- Lettura dei file della telecamera più veloce
+**Novità V15**
+- Tutto schermo: il tasto accanto a Play mostra il montaggio grande quanto lo schermo, dal punto in cui sei, senza esportare
+- Salti di 10 secondi avanti e indietro, barra per spostarsi e comandi che spariscono da soli
+- Uscendo si torna al montaggio nel punto in cui ti sei fermato
 
 Montaggio video per telefono e tablet Android (da Android 10).
 
