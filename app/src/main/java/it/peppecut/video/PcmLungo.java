@@ -14,7 +14,7 @@ import java.util.concurrent.*;
 public final class PcmLungo extends Pcm {
     /** Il file non è adatto: si prepara tutto prima, come per quelli corti. */
     public static class NonAdatto extends Exception { NonAdatto(String s){ super(s); } }
-    private static final int B=480_000,TIENI=10; private final Context c; private final String uri; private final File onde; private volatile int ch;
+    private static final int B=192_000,TIENI=24; private final Context c; private final String uri; private final File onde; private volatile int ch;
     private final LinkedHashMap<Integer,short[]> blocchi=new LinkedHashMap<Integer,short[]>(16,.75f,true){ @Override protected boolean removeEldestEntry(Map.Entry<Integer,short[]> e){ return size()>TIENI; } };
     private final Object dec=new Object(); private Lettore let; private final ArrayDeque<Integer> coda=new ArrayDeque<>(); private boolean attivo;
     private static final ExecutorService EX=Executors.newCachedThreadPool(r->{ Thread t=new Thread(r,"audio-blocchi"); t.setDaemon(true); return t; });
@@ -30,7 +30,7 @@ public final class PcmLungo extends Pcm {
         while(n>0){ if(pos>=frames){ Arrays.fill(l,o,o+n,0); Arrays.fill(r,o,o+n,0); return; } int k=(int)(pos/B),q=(int)(pos-(long)k*B),m=(int)Math.min(Math.min(n,B-q),frames-pos); short[] d=blocco(k);
             if(d==null){ Arrays.fill(l,o,o+m,0); Arrays.fill(r,o,o+m,0); } else if(ch==1) for(int i=0;i<m;i++) l[o+i]=r[o+i]=d[q+i]/32768f; else for(int i=0;i<m;i++){ l[o+i]=d[(q+i)*2]/32768f; r[o+i]=d[(q+i)*2+1]/32768f; } o+=m; pos+=m; n-=m; } }
     private short[] blocco(int k){ short[] d; synchronized(blocchi){ d=blocchi.get(k); } if(d!=null) return d; if(SUBITO.get()){ chiedi(k); return null; } return prendi(k); }
-    private short[] prendi(int k){ synchronized(dec){ short[] d; synchronized(blocchi){ d=blocchi.get(k); } if(d!=null) return d; Exception u=null; for(int g=0;g<3;g++) try{ if(let==null) let=new Lettore(c,uri); d=decodifica(k); synchronized(blocchi){ blocchi.put(k,d); } return d; }catch(Exception e){ u=e; libera(); } guasto=""+u.getMessage(); Diario.scrivi("audio al secondo "+k*10+": "+u); return null; } }
+    private short[] prendi(int k){ synchronized(dec){ short[] d; synchronized(blocchi){ d=blocchi.get(k); } if(d!=null) return d; Exception u=null; for(int g=0;g<3;g++) try{ if(let==null) let=new Lettore(c,uri); d=decodifica(k); synchronized(blocchi){ blocchi.put(k,d); } return d; }catch(Exception e){ u=e; libera(); } guasto=""+u.getMessage(); Diario.scrivi("audio al secondo "+k*4+": "+u); return null; } }
     /** Fa arrivare in anticipo l'audio da pos in poi. Vero se c'è già tutto. */
     @Override public boolean scalda(long pos,long n){ boolean ok=true; if(pos+n<=0||pos>=frames) return true; int a=(int)(Math.max(0,pos)/B),b=(int)(Math.min(frames-1,pos+n)/B); for(int k=Math.min(b,a+1);k>=a;k--){ boolean c; synchronized(blocchi){ c=blocchi.containsKey(k); } if(!c){ ok=false; chiedi(k); } } return ok; }
     private void chiedi(int k){ synchronized(coda){ if(coda.contains(k)) return; coda.addFirst(k); while(coda.size()>4) coda.removeLast(); if(attivo) return; attivo=true; } EX.execute(()->{ while(true){ int q; synchronized(coda){ if(coda.isEmpty()){ attivo=false; return; } q=coda.peekFirst(); } prendi(q); synchronized(coda){ coda.remove((Integer)q); } } }); }
